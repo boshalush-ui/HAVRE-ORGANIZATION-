@@ -4,10 +4,15 @@ import App from './App.tsx';
 import './index.css';
 
 if (typeof window !== 'undefined') {
-  registerSW({
+  const updateSW = registerSW({
     immediate: true,
-    onRegisteredSW() {
-      // Service worker registered for offline app-shell caching
+    onNeedRefresh() {
+      void updateSW(true);
+    },
+    onRegisteredSW(_swUrl, registration) {
+      if (registration) {
+        registration.update().catch(() => {});
+      }
     },
     onRegisterError(err) {
       console.warn('Service worker registration error:', err);
