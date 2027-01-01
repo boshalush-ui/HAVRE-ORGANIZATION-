@@ -30,8 +30,8 @@ service cloud.firestore {
 
     function isBootstrappedSuperAdmin() {
       return isVerifiedUser() && (
-        request.auth.token.email == 'pubgpubggoat@gmail.com'
-        || request.auth.token.email == 'boshalush@gmail.com'
+        request.auth.token.email.lower() == 'pubgpubggoat@gmail.com'
+        || request.auth.token.email.lower() == 'boshalush@gmail.com'
       );
     }
 
@@ -62,7 +62,18 @@ service cloud.firestore {
     }
 
     function isSafeUrl(url, maxLen) {
-      return url is string && url.size() <= maxLen && (url == '' || url.matches('^https://.*'));
+      return url is string && url.size() <= maxLen && (url == '' || url.matches('^https://[^\\s/@]+(/[^\\s]*)?$'));
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() >= 3
+        && email.size() <= 200
+        && email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidIsoDate(val) {
+      return val is string && (val == '' || val.matches('^20\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$'));
     }
 
     function isLocalizedText(val, maxLen) {
@@ -106,7 +117,7 @@ service cloud.firestore {
           'isActive', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.uid)
-        && data.email is string && data.email.size() > 0 && data.email.size() <= 200
+        && isValidEmail(data.email)
         && data.displayName is string && data.displayName.size() <= 120
         && isSafeUrl(data.photoURL, 500)
         && isValidRole(data.role)
@@ -136,7 +147,7 @@ service cloud.firestore {
         && data.authorName is string && data.authorName.size() > 0 && data.authorName.size() <= 120
         && isSafeUrl(data.coverImageUrl, 500)
         && data.readingTimeMinutes is number && data.readingTimeMinutes >= 1 && data.readingTimeMinutes <= 120
-        && data.publishedDate is string && data.publishedDate.size() <= 20
+        && isValidIsoDate(data.publishedDate)
         && data.featured is bool
         && data.status in ['draft', 'published']
         && isValidId(data.createdBy)
@@ -160,7 +171,7 @@ service cloud.firestore {
         && isLocalizedText(data.outcomeReport, 4000)
         && data.eventType in ['seminar', 'school_visit', 'campaign', 'workshop']
         && data.timing in ['upcoming', 'previous']
-        && data.eventDate is string && data.eventDate.size() <= 20
+        && isValidIsoDate(data.eventDate)
         && data.eventTime is string && data.eventTime.size() <= 40
         && isLocalizedText(data.location, 220)
         && isSafeUrl(data.coverImageUrl, 500)
@@ -187,7 +198,7 @@ service cloud.firestore {
         && data.type in ['announcement', 'campaign']
         && data.priority in ['normal', 'important']
         && isSafeUrl(data.linkUrl, 500)
-        && data.publishedDate is string && data.publishedDate.size() <= 20
+        && isValidIsoDate(data.publishedDate)
         && data.status in ['draft', 'published']
         && isValidId(data.createdBy)
         && data.createdAt is timestamp
@@ -252,12 +263,12 @@ service cloud.firestore {
         ])
         && isValidId(data.ownerId)
         && data.requesterName is string && data.requesterName.size() > 0 && data.requesterName.size() <= 120
-        && data.requesterEmail is string && data.requesterEmail.size() > 0 && data.requesterEmail.size() <= 200
+        && isValidEmail(data.requesterEmail)
         && data.requesterPhone is string && data.requesterPhone.size() <= 40
         && data.schoolName is string && data.schoolName.size() > 0 && data.schoolName.size() <= 180
         && data.district is string && data.district.size() <= 120
         && data.requestType in ['cooperation', 'seminar', 'school_visit', 'workshop']
-        && data.preferredDate is string && data.preferredDate.size() <= 20
+        && isValidIsoDate(data.preferredDate)
         && data.studentCount is number && data.studentCount >= 0 && data.studentCount <= 10000
         && data.notes is string && data.notes.size() <= 2000
         && data.status in ['pending', 'reviewing', 'approved', 'completed', 'declined']
@@ -279,7 +290,7 @@ service cloud.firestore {
         && isValidId(data.eventId)
         && data.eventTitleEn is string && data.eventTitleEn.size() > 0 && data.eventTitleEn.size() <= 200
         && data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 120
-        && data.email is string && data.email.size() > 0 && data.email.size() <= 200
+        && isValidEmail(data.email)
         && data.phone is string && data.phone.size() <= 40
         && data.affiliation is string && data.affiliation.size() <= 180
         && data.notes is string && data.notes.size() <= 1000
@@ -319,7 +330,7 @@ service cloud.firestore {
         ])
         && isValidId(data.ownerId)
         && data.senderName is string && data.senderName.size() > 0 && data.senderName.size() <= 120
-        && data.senderEmail is string && data.senderEmail.size() > 0 && data.senderEmail.size() <= 200
+        && isValidEmail(data.senderEmail)
         && data.type in ['general_inquiry', 'school_collaboration', 'suggestion']
         && data.subject is string && data.subject.size() > 0 && data.subject.size() <= 200
         && data.message is string && data.message.size() > 0 && data.message.size() <= 3000
@@ -396,14 +407,14 @@ service cloud.firestore {
 
       allow update: if isVerifiedUser()
         && isValidId(userId)
-        && isValidUserProfile(incoming())
         && incoming().uid == existing().uid
         && incoming().email == existing().email
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && (
           (
-            request.auth.uid == userId
+            isValidUserProfile(incoming())
+            && request.auth.uid == userId
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'displayName', 'photoURL', 'preferredLanguage',
               'emailNotifications', 'eventAlerts', 'updatedAt'
@@ -411,6 +422,8 @@ service cloud.firestore {
           )
           || (
             isSuperAdmin()
+            && isValidRole(incoming().role)
+            && incoming().isActive is bool
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'role', 'isActive', 'updatedAt'
             ])
@@ -727,11 +740,11 @@ service cloud.firestore {
         && data.totalVisits is number && data.totalVisits >= 0
         && data.uniqueVisitors is number && data.uniqueVisitors >= 0
         && data.pageViews is number && data.pageViews >= 0
-        && data.dailyDate is string && data.dailyDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.dailyDate is string && data.dailyDate.matches('^20\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$')
         && data.dailyVisits is number && data.dailyVisits >= 0
-        && data.weeklyKey is string && data.weeklyKey.matches('^\\d{4}-W\\d{2}$')
+        && data.weeklyKey is string && data.weeklyKey.matches('^20\\d{2}-W(0[1-9]|[1-4]\\d|5[0-3])$')
         && data.weeklyVisits is number && data.weeklyVisits >= 0
-        && data.monthlyKey is string && data.monthlyKey.matches('^\\d{4}-\\d{2}$')
+        && data.monthlyKey is string && data.monthlyKey.matches('^20\\d{2}-(0[1-9]|1[0-2])$')
         && data.monthlyVisits is number && data.monthlyVisits >= 0
         && data.updatedAt is timestamp;
     }
@@ -739,7 +752,7 @@ service cloud.firestore {
     function isValidDailyStat(data) {
       return data.keys().hasAll(['date', 'visits', 'uniqueVisitors', 'pageViews', 'updatedAt'])
         && data.keys().hasOnly(['date', 'visits', 'uniqueVisitors', 'pageViews', 'updatedAt'])
-        && data.date is string && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.date is string && data.date.matches('^20\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$')
         && data.visits is number && data.visits >= 0
         && data.uniqueVisitors is number && data.uniqueVisitors >= 0
         && data.pageViews is number && data.pageViews >= 0
@@ -774,15 +787,15 @@ service cloud.firestore {
         && (incoming().pageViews == existing().pageViews || incoming().pageViews == existing().pageViews + 1)
         && (
           (incoming().dailyDate == existing().dailyDate && (incoming().dailyVisits == existing().dailyVisits || incoming().dailyVisits == existing().dailyVisits + 1))
-          || (incoming().dailyDate != existing().dailyDate && incoming().dailyVisits in [0, 1])
+          || (incoming().dailyDate > existing().dailyDate && incoming().dailyVisits in [0, 1])
         )
         && (
           (incoming().weeklyKey == existing().weeklyKey && (incoming().weeklyVisits == existing().weeklyVisits || incoming().weeklyVisits == existing().weeklyVisits + 1))
-          || (incoming().weeklyKey != existing().weeklyKey && incoming().weeklyVisits in [0, 1])
+          || (incoming().weeklyKey > existing().weeklyKey && incoming().weeklyVisits in [0, 1])
         )
         && (
           (incoming().monthlyKey == existing().monthlyKey && (incoming().monthlyVisits == existing().monthlyVisits || incoming().monthlyVisits == existing().monthlyVisits + 1))
-          || (incoming().monthlyKey != existing().monthlyKey && incoming().monthlyVisits in [0, 1])
+          || (incoming().monthlyKey > existing().monthlyKey && incoming().monthlyVisits in [0, 1])
         );
 
       allow delete: if false;
@@ -792,7 +805,7 @@ service cloud.firestore {
     match /site_daily_stats/{dateKey} {
       allow get, list: if isAdminOrSuper();
 
-      allow create: if dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$')
+      allow create: if dateKey.matches('^20\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$')
         && isValidDailyStat(incoming())
         && incoming().date == dateKey
         && incoming().visits in [0, 1]
@@ -800,7 +813,7 @@ service cloud.firestore {
         && incoming().pageViews in [0, 1]
         && incoming().updatedAt == request.time;
 
-      allow update: if dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$')
+      allow update: if dateKey.matches('^20\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$')
         && isValidDailyStat(incoming())
         && incoming().date == existing().date
         && incoming().updatedAt == request.time

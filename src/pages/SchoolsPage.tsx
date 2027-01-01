@@ -6,6 +6,7 @@ import {
   fetchMySchoolRequests,
   submitSchoolRequest,
 } from '../lib/firestoreService';
+import { PageHeader } from '../components/PageHeader';
 import { PROPOSED_SEMINAR_FORMAT, SCHOOL_ACTIVITY_PROCEDURES } from '../data/orgFramework';
 import { pickLocalized, type School, type SchoolRequest, type SchoolRequestType } from '../types';
 
@@ -58,19 +59,19 @@ export const SchoolsPage: React.FC = () => {
 
   const handleSubmitRequest = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!firebaseUser) return;
+    if (!firebaseUser || submitting) return;
     setSubmitting(true);
     try {
       await submitSchoolRequest(firebaseUser.uid, {
-        requesterName,
-        requesterEmail,
-        requesterPhone,
-        schoolName,
-        district,
+        requesterName: requesterName.trim(),
+        requesterEmail: requesterEmail.trim(),
+        requesterPhone: requesterPhone.trim(),
+        schoolName: schoolName.trim(),
+        district: district.trim(),
         requestType,
         preferredDate,
         studentCount,
-        notes,
+        notes: notes.trim(),
       });
       showToast(t.schools.requestSaved, 'success');
       setSchoolName('');
@@ -88,58 +89,56 @@ export const SchoolsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0A264C] dark:text-white">
-          {t.schools.title}
-        </h1>
-        <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-3xl">
-          {t.schools.subtitle}
-        </p>
-      </header>
-
-      <div className="inline-flex flex-wrap bg-slate-200/70 dark:bg-white/10 p-1 rounded-xl gap-1">
-        {([
-          { id: 'directory', label: t.schools.directoryTab },
-          { id: 'request', label: t.schools.requestTab },
-          { id: 'my_requests', label: t.schools.myRequestsTab },
-        ] as const).map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => setTab(item.id)}
-            className={`px-4 py-2 min-h-[40px] rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
-              tab === item.id
-                ? 'bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C]'
-                : 'text-slate-700 dark:text-slate-200'
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+    <div className="space-y-10">
+      <PageHeader
+        eyebrow={t.nav.schools}
+        title={t.schools.title}
+        subtitle={t.schools.subtitle}
+      >
+        <div className="inline-flex flex-wrap bg-slate-200/75 dark:bg-white/[0.08] p-1 rounded-xl gap-1">
+          {([
+            { id: 'directory', label: t.schools.directoryTab },
+            { id: 'request', label: t.schools.requestTab },
+            { id: 'my_requests', label: t.schools.myRequestsTab },
+          ] as const).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id)}
+              className={`px-4 py-2 min-h-[40px] rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                tab === item.id
+                  ? 'bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#061325] shadow-sm'
+                  : 'text-slate-700 dark:text-slate-200'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </PageHeader>
 
       {tab === 'directory' && (
         loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[1, 2].map((k) => (
               <div key={k} className="h-44 rounded-2xl bg-slate-200/60 dark:bg-white/5 animate-pulse" />
             ))}
           </div>
         ) : schools.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-[#0D203B] border border-dashed border-slate-300 dark:border-white/15 p-10 text-center space-y-2">
-            <SchoolIcon className="w-8 h-8 mx-auto text-slate-400" />
+          <div className="havre-card border-dashed p-12 text-center space-y-3">
+            <SchoolIcon className="w-9 h-9 mx-auto text-slate-400" />
             <p className="text-sm text-slate-600 dark:text-slate-300">{t.schools.emptyDirectory}</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {schools.map((sch) => (
-              <article
-                key={sch.id}
-                className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-6 space-y-3"
-              >
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  {t.schools.educationLevels[sch.educationLevel]} · {pickLocalized(sch.district, lang)}
+              <article key={sch.id} className="havre-card p-6 space-y-3">
+                <div className="text-xs font-semibold text-[#C9840A] dark:text-[#FBCA51]">
+                  {t.schools.educationLevels[sch.educationLevel]}
+                  <span aria-hidden="true" className="text-slate-400"> · </span>
+                  <span className="text-slate-500 dark:text-slate-400">
+                    {pickLocalized(sch.district, lang)}
+                  </span>
                 </div>
                 <h2 className="text-lg font-bold text-[#0A264C] dark:text-white">
                   {pickLocalized(sch.name, lang)}
@@ -148,7 +147,7 @@ export const SchoolsPage: React.FC = () => {
                   {pickLocalized(sch.description, lang)}
                 </p>
                 {pickLocalized(sch.cooperationHistory, lang) && (
-                  <div className="pt-3 border-t border-slate-100 dark:border-white/10">
+                  <div className="pt-3 border-t border-slate-100 dark:border-white/[0.08]">
                     <p className="text-xs font-bold text-[#1F3D64] dark:text-[#FBCA51] mb-1">
                       {t.schools.cooperationHistory}
                     </p>
@@ -164,14 +163,14 @@ export const SchoolsPage: React.FC = () => {
       )}
 
       {tab === 'request' && (
-        <div className="max-w-2xl rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-6 sm:p-8">
+        <div className="max-w-2xl havre-card p-6 sm:p-8">
           {!firebaseUser ? (
-            <div className="text-center space-y-4 py-6">
+            <div className="text-center space-y-4 py-8">
               <p className="text-sm text-slate-600 dark:text-slate-300">{t.schools.signInToRequest}</p>
               <button
                 type="button"
                 onClick={() => void signInWithGoogle()}
-                className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C] text-sm font-bold cursor-pointer"
+                className="havre-btn-primary"
               >
                 {t.actions.signIn}
               </button>
@@ -180,56 +179,61 @@ export const SchoolsPage: React.FC = () => {
             <form onSubmit={handleSubmitRequest} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold mb-1">{t.events.fullName} *</label>
+                  <label className="block text-xs font-semibold mb-1.5">{t.events.fullName} *</label>
                   <input
                     required
+                    maxLength={120}
                     value={requesterName}
                     onChange={(e) => setRequesterName(e.target.value)}
-                    className="w-full min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                    className="havre-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1">{t.events.email} *</label>
+                  <label className="block text-xs font-semibold mb-1.5">{t.events.email} *</label>
                   <input
                     required
                     type="email"
+                    maxLength={200}
                     value={requesterEmail}
                     onChange={(e) => setRequesterEmail(e.target.value)}
-                    className="w-full min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                    className="havre-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1">{t.events.phone}</label>
+                  <label className="block text-xs font-semibold mb-1.5">{t.events.phone}</label>
                   <input
+                    maxLength={40}
                     value={requesterPhone}
                     onChange={(e) => setRequesterPhone(e.target.value)}
                     dir="ltr"
-                    className="w-full min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                    className="havre-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1">{t.schools.schoolName} *</label>
+                  <label className="block text-xs font-semibold mb-1.5">{t.schools.schoolName} *</label>
                   <input
                     required
+                    maxLength={180}
                     value={schoolName}
                     onChange={(e) => setSchoolName(e.target.value)}
-                    className="w-full min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                    className="havre-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1">{t.schools.district}</label>
+                  <label className="block text-xs font-semibold mb-1.5">{t.schools.district}</label>
                   <input
+                    maxLength={120}
                     value={district}
                     onChange={(e) => setDistrict(e.target.value)}
-                    className="w-full min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                    className="havre-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1">{t.schools.requestTab}</label>
+                  <label className="block text-xs font-semibold mb-1.5">{t.schools.requestTab}</label>
                   <select
                     value={requestType}
                     onChange={(e) => setRequestType(e.target.value as SchoolRequestType)}
-                    className="w-full min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                    className="havre-input"
                   >
                     <option value="cooperation">{t.schools.requestTypes.cooperation}</option>
                     <option value="seminar">{t.schools.requestTypes.seminar}</option>
@@ -238,41 +242,42 @@ export const SchoolsPage: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1">{t.schools.preferredDate}</label>
+                  <label className="block text-xs font-semibold mb-1.5">{t.schools.preferredDate}</label>
                   <input
                     type="date"
                     value={preferredDate}
                     onChange={(e) => setPreferredDate(e.target.value)}
-                    className="w-full min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                    className="havre-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1">{t.schools.studentCount}</label>
+                  <label className="block text-xs font-semibold mb-1.5">{t.schools.studentCount}</label>
                   <input
                     type="number"
                     min={0}
                     max={10000}
                     value={studentCount}
                     onChange={(e) => setStudentCount(Number(e.target.value))}
-                    className="w-full min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm tabular-nums"
+                    className="havre-input tabular-nums"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold mb-1">{t.events.notes}</label>
+                <label className="block text-xs font-semibold mb-1.5">{t.events.notes}</label>
                 <textarea
                   rows={4}
+                  maxLength={2000}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full p-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                  className="havre-textarea"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-6 py-2.5 min-h-[44px] rounded-xl bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C] text-sm font-bold disabled:opacity-60 cursor-pointer"
+                className="havre-btn-primary"
               >
                 {submitting ? t.actions.saving : t.actions.submit}
               </button>
@@ -283,32 +288,29 @@ export const SchoolsPage: React.FC = () => {
 
       {tab === 'my_requests' && (
         !firebaseUser ? (
-          <div className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-10 text-center space-y-4">
+          <div className="havre-card p-12 text-center space-y-4">
             <p className="text-sm text-slate-600 dark:text-slate-300">{t.schools.signInToRequest}</p>
             <button
               type="button"
               onClick={() => void signInWithGoogle()}
-              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C] text-sm font-bold cursor-pointer"
+              className="havre-btn-primary"
             >
               {t.actions.signIn}
             </button>
           </div>
         ) : myRequests.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-[#0D203B] border border-dashed border-slate-300 dark:border-white/15 p-10 text-center text-sm text-slate-600 dark:text-slate-300">
+          <div className="havre-card border-dashed p-12 text-center text-sm text-slate-600 dark:text-slate-300">
             {t.schools.emptyRequests}
           </div>
         ) : (
           <div className="space-y-4">
             {myRequests.map((req) => (
-              <div
-                key={req.id}
-                className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-5 space-y-2"
-              >
+              <div key={req.id} className="havre-card p-6 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                   <span>
                     {t.schools.requestTypes[req.requestType]} · {req.preferredDate || '-'}
                   </span>
-                  <span className="font-semibold text-[#0A264C] dark:text-[#FBCA51]">
+                  <span className="font-bold text-[#C9840A] dark:text-[#FBCA51]">
                     {t.status[req.status]}
                   </span>
                 </div>
@@ -316,10 +318,10 @@ export const SchoolsPage: React.FC = () => {
                   {req.schoolName} {req.district ? `— ${req.district}` : ''}
                 </h3>
                 {req.notes && (
-                  <p className="text-sm text-slate-600 dark:text-slate-300">{req.notes}</p>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{req.notes}</p>
                 )}
                 {req.adminNotes && (
-                  <div className="mt-2 p-3 rounded-xl bg-[#F6F8FB] dark:bg-[#132B4F] text-xs">
+                  <div className="mt-2 p-3.5 rounded-xl bg-[#F5F7FA] dark:bg-[#12284A] text-xs">
                     <span className="font-bold text-[#1F3D64] dark:text-[#FBCA51]">
                       {t.schools.adminResponse}:{' '}
                     </span>
@@ -333,22 +335,19 @@ export const SchoolsPage: React.FC = () => {
       )}
 
       {/* School Activities & Procedures (10 Steps) */}
-      <section className="pt-6 border-t border-slate-200 dark:border-white/10 space-y-5">
+      <section className="pt-8 border-t border-slate-200/90 dark:border-white/[0.09] space-y-6">
         <div className="space-y-1">
-          <h2 className="text-xl sm:text-2xl font-bold text-[#0A264C] dark:text-white">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#0A264C] dark:text-white tracking-tight">
             {t.framework.proceduresTitle}
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-300">
             {t.framework.proceduresSubtitle}
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           {SCHOOL_ACTIVITY_PROCEDURES.map((step, idx) => (
-            <div
-              key={idx}
-              className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-4 space-y-1.5"
-            >
-              <span className="text-xs font-extrabold text-[#F6AA20] tabular-nums">
+            <div key={idx} className="havre-card p-5 space-y-2">
+              <span className="text-xs font-extrabold text-[#C9840A] dark:text-[#FBCA51] tabular-nums">
                 {String(idx + 1).padStart(2, '0')}
               </span>
               <p className="text-xs sm:text-sm font-medium text-[#0A264C] dark:text-slate-100 leading-snug">
@@ -360,12 +359,14 @@ export const SchoolsPage: React.FC = () => {
       </section>
 
       {/* Proposed 40-Minute Seminar Structure */}
-      <section className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <section className="havre-card p-6 sm:p-8 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
-            <Clock className="w-5 h-5 text-[#F6AA20] shrink-0 mt-1" />
+            <span className="w-10 h-10 rounded-xl bg-[#F6AA20]/15 flex items-center justify-center shrink-0">
+              <Clock className="w-5 h-5 text-[#C9840A] dark:text-[#FBCA51]" />
+            </span>
             <div className="space-y-0.5">
-              <h2 className="text-lg font-bold text-[#0A264C] dark:text-white">
+              <h2 className="text-lg font-extrabold text-[#0A264C] dark:text-white">
                 {t.framework.seminarFormatTitle}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -373,13 +374,13 @@ export const SchoolsPage: React.FC = () => {
               </p>
             </div>
           </div>
-          <span className="text-xs font-bold text-[#F6AA20] shrink-0">
+          <span className="text-xs font-bold text-[#C9840A] dark:text-[#FBCA51] shrink-0">
             {t.framework.proposedBadge}
           </span>
         </div>
-        <div className="flex h-3 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-white/10">
+        <div className="flex h-3.5 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-white/10">
           {PROPOSED_SEMINAR_FORMAT.map((seg, idx) => {
-            const colors = ['bg-[#0A264C]', 'bg-[#1F3D64]', 'bg-[#F6AA20]', 'bg-[#FBCA51]', 'bg-slate-400'];
+            const colors = ['bg-[#0A264C] dark:bg-[#1F3D64]', 'bg-[#1F3D64] dark:bg-[#2F5588]', 'bg-[#F6AA20]', 'bg-[#FBCA51]', 'bg-slate-400 dark:bg-slate-500'];
             const flexRatios = ['flex-1', 'flex-[3]', 'flex-[2]', 'flex-1', 'flex-1'];
             return (
               <div
@@ -390,11 +391,11 @@ export const SchoolsPage: React.FC = () => {
             );
           })}
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           {PROPOSED_SEMINAR_FORMAT.map((seg, idx) => (
             <div
               key={idx}
-              className="rounded-xl bg-[#F6F8FB] dark:bg-[#132B4F] p-3.5 space-y-1"
+              className="rounded-xl bg-[#F5F7FA] dark:bg-[#12284A] p-4 space-y-1 border border-slate-200/60 dark:border-white/[0.06]"
             >
               <div className="text-xs font-extrabold text-[#1F3D64] dark:text-[#FBCA51] tabular-nums">
                 {seg.minutes} {t.framework.minutesUnit}

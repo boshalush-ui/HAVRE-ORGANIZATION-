@@ -64,8 +64,15 @@ export function handleFirestoreError(
     operationType,
     path,
   };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
+  console.error('Firestore Error:', JSON.stringify(errInfo));
+  const rawMessage = error instanceof Error ? error.message : String(error);
+  const safeMessage =
+    rawMessage.toLowerCase().includes('permission') || rawMessage.toLowerCase().includes('insufficient')
+      ? 'Access denied. Please sign in with an authorized account and try again.'
+      : rawMessage.toLowerCase().includes('network') || rawMessage.toLowerCase().includes('offline')
+      ? 'Network error. Please check your connection and try again.'
+      : 'Unable to complete this request right now. Please try again.';
+  throw new Error(safeMessage);
 }
 
 async function testConnection() {

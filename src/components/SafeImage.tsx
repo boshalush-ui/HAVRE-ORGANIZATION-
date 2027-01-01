@@ -22,9 +22,9 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   if (!canRender) {
     return (
       <div
-        className={`relative w-full ${aspectClass} bg-gradient-to-br from-[#0A264C] via-[#1F3D64] to-[#0D203B] flex items-center justify-center overflow-hidden ${className}`}
+        className={`relative w-full ${aspectClass} bg-[#0A264C] havre-fallback-pattern flex items-center justify-center overflow-hidden ${className}`}
       >
-        <div className="w-20 h-20 rounded-2xl bg-white/95 p-2 flex items-center justify-center">
+        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/95 p-2 shadow-[0_8px_24px_rgba(6,19,37,0.35)] ring-1 ring-[#F6AA20]/30 flex items-center justify-center">
           <img
             src={OFFICIAL_LOGO_URL}
             alt="HAVRE – هەڤرێ"
@@ -36,14 +36,14 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   }
 
   return (
-    <div className={`relative w-full ${aspectClass} bg-slate-100 dark:bg-[#132B4F] overflow-hidden ${className}`}>
+    <div className={`relative w-full ${aspectClass} bg-slate-100 dark:bg-[#12284A] overflow-hidden ${className}`}>
       <img
         src={cleanSrc}
         alt={alt}
         referrerPolicy="no-referrer"
         loading="lazy"
         onError={() => setFailed(true)}
-        className="w-full h-full object-cover"
+        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
       />
     </div>
   );

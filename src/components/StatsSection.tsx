@@ -49,43 +49,54 @@ function useCountUp(target: number, start: boolean, duration = 900): number {
   return value;
 }
 
-interface StatCardProps {
+interface StatMetricProps {
   label: string;
   hint: string;
   value: number;
   icon: React.ComponentType<{ className?: string }>;
   visible: boolean;
   loading: boolean;
-  highlight?: boolean;
+  featured?: boolean;
 }
 
-const StatCard: React.FC<StatCardProps> = ({
+const StatMetric: React.FC<StatMetricProps> = ({
   label,
   hint,
   value,
   icon: Icon,
   visible,
   loading,
-  highlight = false,
+  featured = false,
 }) => {
   const displayValue = useCountUp(value, visible && !loading);
 
-  return (
-    <div
-      className={`rounded-2xl p-5 border flex flex-col gap-2 transition ${
-        highlight
-          ? 'bg-white/10 border-[#F6AA20]/40'
-          : 'bg-white/[0.06] border-white/10 hover:border-[#F6AA20]/40'
-      }`}
-    >
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-xs font-semibold text-slate-200 leading-snug">{label}</span>
-        <Icon className="w-4 h-4 text-[#FBCA51] shrink-0" />
+  if (featured) {
+    return (
+      <div className="flex flex-col gap-2.5 py-2">
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 tracking-wide">
+          <span className="w-8 h-8 rounded-lg bg-[#F6AA20]/15 border border-[#F6AA20]/30 flex items-center justify-center shrink-0">
+            <Icon className="w-4 h-4 text-[#FBCA51]" />
+          </span>
+          <span>{label}</span>
+        </div>
+        <div className="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold text-[#FBCA51] tabular-nums tracking-tight leading-none">
+          {loading ? '—' : displayValue.toLocaleString()}
+        </div>
+        <p className="text-xs text-slate-300/85 leading-relaxed max-w-sm">{hint}</p>
       </div>
-      <div className="text-2xl sm:text-3xl font-extrabold text-[#FBCA51] tabular-nums tracking-tight">
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-2 p-5 rounded-2xl bg-white/[0.045] border border-white/[0.09] hover:bg-white/[0.07] transition-colors">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-slate-200 leading-snug">{label}</span>
+        <Icon className="w-4 h-4 text-[#FBCA51]/90 shrink-0" />
+      </div>
+      <div className="text-2xl sm:text-3xl font-extrabold text-white tabular-nums tracking-tight">
         {loading ? '—' : displayValue.toLocaleString()}
       </div>
-      <p className="text-[11px] sm:text-xs text-slate-300/90 leading-relaxed">{hint}</p>
+      <p className="text-[11px] text-slate-300/75 leading-relaxed">{hint}</p>
     </div>
   );
 };
@@ -136,21 +147,13 @@ export const StatsSection: React.FC = () => {
     };
   }, []);
 
-  const items: {
-    key: string;
-    label: string;
-    hint: string;
-    value: number;
-    icon: React.ComponentType<{ className?: string }>;
-    highlight?: boolean;
-  }[] = [
+  const primaryVisitorStats = [
     {
       key: 'totalVisits',
       label: t.stats.totalVisits,
       hint: t.stats.totalVisitsHint,
       value: siteStats.totalVisits,
       icon: Globe2,
-      highlight: true,
     },
     {
       key: 'uniqueVisitors',
@@ -158,8 +161,10 @@ export const StatsSection: React.FC = () => {
       hint: t.stats.uniqueVisitorsHint,
       value: siteStats.uniqueVisitors,
       icon: UserCheck,
-      highlight: true,
     },
+  ];
+
+  const orgAchievementStats = [
     {
       key: 'participatingSchools',
       label: t.stats.participatingSchools,
@@ -215,25 +220,37 @@ export const StatsSection: React.FC = () => {
     <section
       ref={sectionRef}
       aria-labelledby="havre-numbers-title"
-      className="rounded-3xl bg-[#0A264C] text-white border border-[#1F3D64] p-6 sm:p-8 lg:p-10 space-y-6"
+      className="relative rounded-3xl bg-[#0A264C] havre-fallback-pattern text-white border border-[#1F3D64]/80 p-7 sm:p-10 lg:p-12 space-y-8 overflow-hidden shadow-[0_18px_45px_-20px_rgba(10,38,76,0.45)]"
     >
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-5">
-        <div className="space-y-1">
-          <p className="text-xs font-bold tracking-widest text-[#FBCA51] uppercase" dir={lang === 'ar' ? 'ltr' : undefined}>
-            {t.stats.subtitle}
+      {/* Top subtle gold hairline */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[#F6AA20] to-transparent opacity-80"
+      />
+
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
+        <div className="space-y-1.5">
+          <p
+            className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase text-[#FBCA51]"
+            dir={lang === 'ar' ? 'ltr' : undefined}
+          >
+            <span aria-hidden="true" className="w-4 h-[2px] bg-[#F6AA20] rounded-full" />
+            <span>{t.stats.subtitle}</span>
           </p>
-          <h2 id="havre-numbers-title" className="text-2xl sm:text-3xl font-extrabold">
+          <h2 id="havre-numbers-title" className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             {t.stats.title}
           </h2>
         </div>
-        <p className="text-xs text-slate-300 max-w-md leading-relaxed">
+        <p className="text-xs text-slate-300/85 max-w-md leading-relaxed">
           {t.stats.disclaimer}
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {items.map((item) => (
-          <StatCard
+      {/* Headline Visitor Reach */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pb-6 border-b border-white/10">
+        {primaryVisitorStats.map((item) => (
+          <StatMetric
             key={item.key}
             label={item.label}
             hint={item.hint}
@@ -241,7 +258,22 @@ export const StatsSection: React.FC = () => {
             icon={item.icon}
             visible={visible}
             loading={loading}
-            highlight={item.highlight}
+            featured
+          />
+        ))}
+      </div>
+
+      {/* Organizational Metrics */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {orgAchievementStats.map((item) => (
+          <StatMetric
+            key={item.key}
+            label={item.label}
+            hint={item.hint}
+            value={item.value}
+            icon={item.icon}
+            visible={visible}
+            loading={loading}
           />
         ))}
       </div>

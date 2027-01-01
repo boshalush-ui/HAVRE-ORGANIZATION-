@@ -40,8 +40,10 @@ function daysAgoKey(days: number): string {
 }
 
 function escapeCsvCell(value: string | number): string {
-  const str = String(value);
-  if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+  const raw = String(value);
+  // Neutralize spreadsheet formula injection characters (=, +, -, @, tab, CR)
+  const str = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
@@ -67,8 +69,8 @@ export const AnalyticsPanel: React.FC = () => {
   const axisColor = isDark ? '#CBD5E1' : '#475569';
   const tooltipStyle = useMemo(
     () => ({
-      backgroundColor: isDark ? '#0D203B' : '#FFFFFF',
-      border: isDark ? '1px solid rgba(255,255,255,0.15)' : '1px solid #CBD5E1',
+      backgroundColor: isDark ? '#0C1E38' : '#FFFFFF',
+      border: isDark ? '1px solid rgba(255,255,255,0.14)' : '1px solid #CBD5E1',
       borderRadius: '12px',
       color: isDark ? '#F8FAFC' : '#0A264C',
       fontSize: '12px',
@@ -234,9 +236,9 @@ export const AnalyticsPanel: React.FC = () => {
   return (
     <div className="space-y-8">
       {/* Header + Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 havre-card p-6">
         <div className="space-y-1">
-          <h2 className="text-xl font-bold text-[#0A264C] dark:text-white">{t.analytics.title}</h2>
+          <h2 className="text-xl font-extrabold text-[#0A264C] dark:text-white">{t.analytics.title}</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {t.analytics.subtitle} · {t.analytics.staffExcludedNote}
           </p>
@@ -245,7 +247,7 @@ export const AnalyticsPanel: React.FC = () => {
           <button
             type="button"
             onClick={() => void loadAnalytics()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-lg border border-slate-200 dark:border-white/15 text-xs font-semibold cursor-pointer hover:bg-slate-50 dark:hover:bg-white/5"
+            className="havre-btn-secondary min-h-[40px] px-3.5 py-2 text-xs"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             {t.analytics.refresh}
@@ -253,7 +255,7 @@ export const AnalyticsPanel: React.FC = () => {
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-lg bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C] text-xs font-bold cursor-pointer"
+            className="havre-btn-primary min-h-[40px] px-4 py-2 text-xs"
           >
             <Download className="w-3.5 h-3.5" />
             {t.analytics.exportCsv}

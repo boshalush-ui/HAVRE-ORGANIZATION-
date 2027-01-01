@@ -260,9 +260,13 @@ export interface LiveOrgStats {
 export function isValidSafeHttpsUrl(url: string): boolean {
   const trimmed = url.trim();
   if (!trimmed) return true;
+  if (/[\u0000-\u001F\u007F\s]/.test(trimmed)) return false;
   try {
     const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:';
+    if (parsed.protocol !== 'https:') return false;
+    if (parsed.username || parsed.password) return false;
+    if (!parsed.hostname || !parsed.hostname.includes('.')) return false;
+    return true;
   } catch {
     return false;
   }

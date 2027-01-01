@@ -3,6 +3,7 @@ import { BookOpen, ExternalLink, Eye, Search } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { OFFICIAL_CATEGORIES } from '../i18n/translations';
 import { fetchPublishedPublications, incrementPublicationView } from '../lib/firestoreService';
+import { PageHeader } from '../components/PageHeader';
 import { isValidSafeHttpsUrl, pickLocalized, type Publication, type PublicationType } from '../types';
 
 export const LibraryPage: React.FC = () => {
@@ -58,19 +59,16 @@ export const LibraryPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0A264C] dark:text-white">
-          {t.library.title}
-        </h1>
-        <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-3xl">
-          {t.library.subtitle}
-        </p>
-        <p className="text-xs text-slate-500 dark:text-slate-400">{t.library.safeLinkNotice}</p>
-      </header>
+    <div className="space-y-9">
+      <PageHeader
+        eyebrow={t.nav.library}
+        title={t.library.title}
+        subtitle={t.library.subtitle}
+        note={t.library.safeLinkNotice}
+      />
 
-      {/* Filters */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+      {/* Filter Toolbar */}
+      <div className="havre-card p-5 grid grid-cols-1 md:grid-cols-12 gap-3.5">
         <div className="md:col-span-6 relative">
           <Search className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3.5" />
           <input
@@ -78,14 +76,14 @@ export const LibraryPage: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t.actions.search}
-            className="w-full min-h-[44px] ps-10 pe-4 rounded-xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/15 text-sm"
+            className="havre-input ps-10"
           />
         </div>
         <div className="md:col-span-3">
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as PublicationType | 'all')}
-            className="w-full min-h-[44px] px-3 rounded-xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/15 text-sm"
+            className="havre-input"
           >
             <option value="all">{t.library.allTypes}</option>
             <option value="booklet">{t.library.booklet}</option>
@@ -98,7 +96,7 @@ export const LibraryPage: React.FC = () => {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="w-full min-h-[44px] px-3 rounded-xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/15 text-sm"
+            className="havre-input"
           >
             <option value="all">{t.awareness.allCategories}</option>
             {OFFICIAL_CATEGORIES.map((c) => (
@@ -112,35 +110,36 @@ export const LibraryPage: React.FC = () => {
 
       {/* Results */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3].map((k) => (
             <div key={k} className="h-48 rounded-2xl bg-slate-200/60 dark:bg-white/5 animate-pulse" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl bg-white dark:bg-[#0D203B] border border-dashed border-slate-300 dark:border-white/15 p-10 text-center space-y-2">
-          <BookOpen className="w-8 h-8 mx-auto text-slate-400" />
+        <div className="havre-card border-dashed p-12 text-center space-y-3">
+          <BookOpen className="w-9 h-9 mx-auto text-slate-400" />
           <p className="text-sm text-slate-600 dark:text-slate-300">{t.library.emptyState}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((pub) => {
             const safeUrl = Boolean(pub.documentUrl) && isValidSafeHttpsUrl(pub.documentUrl);
             return (
-              <article
-                key={pub.id}
-                className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-6 flex flex-col space-y-3"
-              >
-                <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                  {t.library[pub.type]} · {pub.publishedYear} · {getCategoryLabel(pub.categoryId)}
+              <article key={pub.id} className="havre-card p-6 flex flex-col space-y-3.5">
+                <div className="text-xs font-semibold text-[#C9840A] dark:text-[#FBCA51] tabular-nums">
+                  {t.library[pub.type]}
+                  <span aria-hidden="true" className="text-slate-400"> · </span>
+                  <span className="text-slate-500 dark:text-slate-400">
+                    {pub.publishedYear} · {getCategoryLabel(pub.categoryId)}
+                  </span>
                 </div>
-                <h2 className="text-base font-bold text-[#0A264C] dark:text-white">
+                <h2 className="text-base font-bold text-[#0A264C] dark:text-white leading-snug">
                   {pickLocalized(pub.title, lang)}
                 </h2>
                 <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed flex-1">
                   {pickLocalized(pub.description, lang)}
                 </p>
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-white/10 gap-2">
+                <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-white/[0.08] gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                     <Eye className="w-3.5 h-3.5" />
                     {pub.viewCount || 0} {t.library.views}
@@ -149,7 +148,7 @@ export const LibraryPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleOpenDocument(pub)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-lg bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C] text-xs font-bold hover:opacity-90 transition cursor-pointer"
+                      className="havre-btn-primary min-h-[38px] px-3.5 py-2 text-xs"
                     >
                       <span>{t.actions.openDocument}</span>
                       <ExternalLink className="w-3.5 h-3.5" />

@@ -144,12 +144,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             Boolean(user.email) &&
             BOOTSTRAPPED_SUPER_ADMIN_EMAILS.includes(user.email!.toLowerCase());
           if (isBootstrapAdmin && data.role !== 'super_admin') {
-            setProfile({ ...data, role: 'super_admin' });
+            setProfile({ ...data, role: 'super_admin', isActive: true });
             updateDoc(ref, {
               role: 'super_admin',
               isActive: true,
               updatedAt: serverTimestamp(),
-            }).catch(() => {});
+            }).catch((syncErr) => {
+              console.error('Failed to sync bootstrapped super_admin role:', syncErr);
+            });
           } else {
             setProfile(data);
           }

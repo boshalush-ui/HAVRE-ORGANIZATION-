@@ -5,6 +5,7 @@ import { OFFICIAL_CATEGORIES, ROLE_LABELS } from '../i18n/translations';
 import { OFFICIAL_LEADERSHIP_TEAM } from '../data/officialTeam';
 import { LocalizedFieldInputs } from '../components/admin/LocalizedFieldInputs';
 import { AnalyticsPanel } from '../components/admin/AnalyticsPanel';
+import { PageHeader } from '../components/PageHeader';
 import {
   deleteEntity,
   fetchActivityLogs,
@@ -381,41 +382,36 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  const inputCls =
-    'w-full min-h-[40px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm';
+  const inputCls = 'havre-input';
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0A264C] dark:text-white">
-            {t.admin.title}
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            {ROLE_LABELS[isSuperAdmin ? 'super_admin' : profile.role][lang]} · {t.admin.liveCounts}
-          </p>
-        </div>
+    <div className="space-y-8">
+      <PageHeader
+        eyebrow={ROLE_LABELS[isSuperAdmin ? 'super_admin' : profile.role][lang]}
+        title={t.admin.title}
+        subtitle={t.admin.liveCounts}
+      >
         <button
           type="button"
           onClick={() => void loadTab(tab)}
-          className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-lg border border-slate-200 dark:border-white/15 text-xs font-semibold cursor-pointer hover:bg-white dark:hover:bg-[#0D203B]"
+          className="havre-btn-secondary min-h-[42px] px-4 py-2 text-xs"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>{t.actions.retry}</span>
         </button>
-      </header>
+      </PageHeader>
 
-      {/* Navigation Tabs */}
-      <div className="flex flex-wrap gap-1.5 border-b border-slate-200 dark:border-white/10 pb-3">
+      {/* Executive Tab Navigation */}
+      <div className="havre-card p-2 flex flex-wrap gap-1.5">
         {tabs.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setTab(item.id)}
-            className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold transition cursor-pointer ${
+            className={`px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
               tab === item.id
-                ? 'bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C]'
-                : 'bg-white dark:bg-[#0D203B] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10'
+                ? 'bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#061325] shadow-sm'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-[#F5F7FA] dark:hover:bg-[#12284A]'
             }`}
           >
             {item.label}
@@ -444,10 +440,10 @@ export const AdminDashboard: React.FC = () => {
           ].map((stat) => (
             <div
               key={stat.label}
-              className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-5"
+              className="havre-card p-5 space-y-1.5"
             >
-              <p className="text-xs text-slate-500 dark:text-slate-400">{stat.label}</p>
-              <p className="text-3xl font-extrabold text-[#0A264C] dark:text-[#FBCA51] mt-1 tabular-nums">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
+              <p className="text-3xl font-extrabold text-[#0A264C] dark:text-[#FBCA51] tabular-nums tracking-tight">
                 {stat.val}
               </p>
             </div>
@@ -972,12 +968,16 @@ export const AdminDashboard: React.FC = () => {
                     value={req.status}
                     onChange={(e) => {
                       const next = e.target.value as SchoolRequestStatus;
-                      void updateSchoolRequestStatus(profile, req.id, next, req.adminNotes || '').then(() => {
-                        setRequests((prev) => prev.map((r) => (r.id === req.id ? { ...r, status: next } : r)));
-                        showToast(t.actions.save, 'success');
-                      });
+                      void updateSchoolRequestStatus(profile, req.id, next, req.adminNotes || '')
+                        .then(() => {
+                          setRequests((prev) => prev.map((r) => (r.id === req.id ? { ...r, status: next } : r)));
+                          showToast(t.actions.save, 'success');
+                        })
+                        .catch((err) => {
+                          showToast(err instanceof Error ? err.message : 'Update failed', 'error');
+                        });
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-xs font-semibold"
+                    className="havre-input w-auto min-h-[38px] py-1.5 text-xs font-semibold"
                   >
                     {(['pending', 'reviewing', 'approved', 'completed', 'declined'] as const).map((st) => (
                       <option key={st} value={st}>{t.status[st]}</option>
@@ -1008,12 +1008,16 @@ export const AdminDashboard: React.FC = () => {
                     value={reg.status}
                     onChange={(e) => {
                       const next = e.target.value as EventRegistrationStatus;
-                      void updateRegistrationStatus(profile, reg.id, next).then(() => {
-                        setRegistrations((prev) => prev.map((r) => (r.id === reg.id ? { ...r, status: next } : r)));
-                        showToast(t.actions.save, 'success');
-                      });
+                      void updateRegistrationStatus(profile, reg.id, next)
+                        .then(() => {
+                          setRegistrations((prev) => prev.map((r) => (r.id === reg.id ? { ...r, status: next } : r)));
+                          showToast(t.actions.save, 'success');
+                        })
+                        .catch((err) => {
+                          showToast(err instanceof Error ? err.message : 'Update failed', 'error');
+                        });
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-xs font-semibold"
+                    className="havre-input w-auto min-h-[38px] py-1.5 text-xs font-semibold"
                   >
                     {(['pending', 'confirmed', 'attended', 'cancelled'] as const).map((st) => (
                       <option key={st} value={st}>{t.status[st]}</option>
@@ -1043,12 +1047,16 @@ export const AdminDashboard: React.FC = () => {
                     value={msg.status}
                     onChange={(e) => {
                       const next = e.target.value as ContactMessageStatus;
-                      void updateContactMessageStatus(profile, msg.id, next, msg.adminReply || '').then(() => {
-                        setMessages((prev) => prev.map((m) => (m.id === msg.id ? { ...m, status: next } : m)));
-                        showToast(t.actions.save, 'success');
-                      });
+                      void updateContactMessageStatus(profile, msg.id, next, msg.adminReply || '')
+                        .then(() => {
+                          setMessages((prev) => prev.map((m) => (m.id === msg.id ? { ...m, status: next } : m)));
+                          showToast(t.actions.save, 'success');
+                        })
+                        .catch((err) => {
+                          showToast(err instanceof Error ? err.message : 'Update failed', 'error');
+                        });
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-xs font-semibold"
+                    className="havre-input w-auto min-h-[38px] py-1.5 text-xs font-semibold"
                   >
                     {(['new', 'in_progress', 'resolved'] as const).map((st) => (
                       <option key={st} value={st}>{t.status[st]}</option>
@@ -1064,34 +1072,93 @@ export const AdminDashboard: React.FC = () => {
 
       {/* USERS & ROLES */}
       {tab === 'users' && isAdminOrSuper && (
-        <div className="divide-y divide-slate-200 dark:divide-white/10 rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 px-4">
-          {users.map((u) => (
-            <div key={u.uid} className="py-3.5 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-bold">{u.displayName}</p>
-                <p className="text-xs text-slate-500" dir="ltr">{u.email}</p>
-              </div>
-              {isSuperAdmin ? (
-                <select
-                  value={u.role}
-                  onChange={(e) => {
-                    const next = e.target.value as UserRole;
-                    void updateUserRole(profile, u.uid, next, u.isActive).then(() => {
-                      setUsers((prev) => prev.map((x) => (x.uid === u.uid ? { ...x, role: next } : x)));
-                      showToast(t.actions.save, 'success');
-                    });
-                  }}
-                  className="px-3 py-1.5 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-xs font-semibold"
-                >
-                  {(['super_admin', 'admin', 'editor', 'member', 'user'] as const).map((r) => (
-                    <option key={r} value={r}>{ROLE_LABELS[r][lang]}</option>
-                  ))}
-                </select>
-              ) : (
-                <span className="text-xs font-semibold text-slate-500">{ROLE_LABELS[u.role][lang]}</span>
-              )}
+        <div className="space-y-4">
+          <div className="havre-card p-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span>
+              {lang === 'ku'
+                ? 'سەرپەرشتیارێ سەرەکی دکاریت ڕاستەوخۆ هەر هەژمارەکێ بلند بکەت بۆ خودانێ ڕێکخراوێ (super_admin).'
+                : lang === 'ar'
+                ? 'يمكن للمالك ترقية أي حساب مسجّل مباشرةً إلى دور المالك (super_admin) عبر القائمة أو الزر السريع.'
+                : 'Super Admins can directly promote any registered account to Owner (super_admin) using the dropdown or quick button.'}
+            </span>
+          </div>
+
+          {users.length === 0 ? (
+            <div className="havre-card p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+              {t.admin.noItems}
             </div>
-          ))}
+          ) : (
+            <div className="havre-card divide-y divide-slate-200/80 dark:divide-white/[0.08] px-5">
+              {users.map((u) => {
+                const isTargetSuper = u.role === 'super_admin';
+                return (
+                  <div key={u.uid} className="py-4 flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[#0A264C] dark:text-white">{u.displayName}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400" dir="ltr">{u.email}</p>
+                      <p className="text-[11px] font-semibold mt-0.5 text-[#C9840A] dark:text-[#FBCA51]">
+                        {ROLE_LABELS[u.role][lang]}
+                      </p>
+                    </div>
+                    {isSuperAdmin ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {!isTargetSuper && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void updateUserRole(profile, u.uid, 'super_admin', true)
+                                .then(() => {
+                                  setUsers((prev) =>
+                                    prev.map((x) =>
+                                      x.uid === u.uid ? { ...x, role: 'super_admin', isActive: true } : x
+                                    )
+                                  );
+                                  showToast(
+                                    lang === 'ar'
+                                      ? `تمت ترقية ${u.email} إلى المالك`
+                                      : lang === 'ku'
+                                      ? `${u.email} هاتە بلندکرن بۆ خودان`
+                                      : `${u.email} promoted to Owner`,
+                                    'success'
+                                  );
+                                })
+                                .catch((err) => {
+                                  showToast(err instanceof Error ? err.message : 'Update failed', 'error');
+                                });
+                            }}
+                            className="havre-btn-primary min-h-[38px] px-3.5 py-1.5 text-xs"
+                          >
+                            {lang === 'ar' ? 'ترقية إلى مالك' : lang === 'ku' ? 'بلندکرن بۆ خودان' : 'Promote to Owner'}
+                          </button>
+                        )}
+                        <select
+                          value={u.role}
+                          onChange={(e) => {
+                            const next = e.target.value as UserRole;
+                            void updateUserRole(profile, u.uid, next, u.isActive)
+                              .then(() => {
+                                setUsers((prev) => prev.map((x) => (x.uid === u.uid ? { ...x, role: next } : x)));
+                                showToast(t.actions.save, 'success');
+                              })
+                              .catch((err) => {
+                                showToast(err instanceof Error ? err.message : 'Update failed', 'error');
+                              });
+                          }}
+                          className="havre-input w-auto min-h-[38px] py-1.5 text-xs font-semibold"
+                        >
+                          {(['super_admin', 'admin', 'editor', 'member', 'user'] as const).map((r) => (
+                            <option key={r} value={r}>{ROLE_LABELS[r][lang]}</option>
+                          ))}
+                        </select>
+                      </div>
+                    ) : (
+                      <span className="text-xs font-semibold text-slate-500">{ROLE_LABELS[u.role][lang]}</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 

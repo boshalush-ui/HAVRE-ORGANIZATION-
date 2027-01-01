@@ -7,6 +7,7 @@ import {
   submitEventRegistration,
 } from '../lib/firestoreService';
 import { SafeImage } from '../components/SafeImage';
+import { PageHeader } from '../components/PageHeader';
 import { pickLocalized, type EventType, type HavreEvent } from '../types';
 
 export const EventsPage: React.FC = () => {
@@ -54,6 +55,15 @@ export const EventsPage: React.FC = () => {
       .catch(() => {});
   }, [firebaseUser]);
 
+  useEffect(() => {
+    if (!selectedEvent) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedEvent(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [selectedEvent]);
+
   const openRegistrationModal = (evt: HavreEvent) => {
     setSelectedEvent(evt);
     setFullName(profile?.displayName || firebaseUser?.displayName || '');
@@ -65,17 +75,17 @@ export const EventsPage: React.FC = () => {
 
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedEvent || !firebaseUser) return;
+    if (!selectedEvent || !firebaseUser || submitting) return;
     setSubmitting(true);
     try {
       await submitEventRegistration(firebaseUser.uid, {
         eventId: selectedEvent.id,
         eventTitleEn: selectedEvent.title.en || selectedEvent.title.ku || selectedEvent.title.ar,
-        fullName,
-        email,
-        phone,
-        affiliation,
-        notes,
+        fullName: fullName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        affiliation: affiliation.trim(),
+        notes: notes.trim(),
       });
       setRegisteredIds((prev) => new Set(prev).add(selectedEvent.id));
       showToast(t.events.registrationSaved, 'success');
@@ -96,25 +106,19 @@ export const EventsPage: React.FC = () => {
   }, [events, timingTab, typeFilter]);
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0A264C] dark:text-white">
-          {t.events.title}
-        </h1>
-        <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-3xl">
-          {t.events.subtitle}
-        </p>
-      </header>
-
-      {/* Timing & Type Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="inline-flex bg-slate-200/70 dark:bg-white/10 p-1 rounded-xl">
+    <div className="space-y-9">
+      <PageHeader
+        eyebrow={t.nav.events}
+        title={t.events.title}
+        subtitle={t.events.subtitle}
+      >
+        <div className="inline-flex bg-slate-200/75 dark:bg-white/[0.08] p-1 rounded-xl">
           <button
             type="button"
             onClick={() => setTimingTab('upcoming')}
             className={`px-4 py-2 min-h-[40px] rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
               timingTab === 'upcoming'
-                ? 'bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C]'
+                ? 'bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#061325] shadow-sm'
                 : 'text-slate-700 dark:text-slate-200'
             }`}
           >
@@ -125,42 +129,43 @@ export const EventsPage: React.FC = () => {
             onClick={() => setTimingTab('previous')}
             className={`px-4 py-2 min-h-[40px] rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
               timingTab === 'previous'
-                ? 'bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C]'
+                ? 'bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#061325] shadow-sm'
                 : 'text-slate-700 dark:text-slate-200'
             }`}
           >
             {t.events.previous}
           </button>
         </div>
+      </PageHeader>
 
-        <div className="flex flex-wrap gap-2">
-          {(['all', 'seminar', 'school_visit', 'campaign', 'workshop'] as const).map((type) => (
-            <button
-              key={type}
-              type="button"
-              onClick={() => setTypeFilter(type)}
-              className={`px-3 py-2 min-h-[40px] rounded-lg text-xs font-semibold transition cursor-pointer ${
-                typeFilter === type
-                  ? 'bg-[#1F3D64] text-white dark:bg-white dark:text-[#0A264C]'
-                  : 'bg-white dark:bg-[#0D203B] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10'
-              }`}
-            >
-              {type === 'all' ? t.events.allTypes : t.events[type]}
-            </button>
-          ))}
-        </div>
+      {/* Type Filters */}
+      <div className="flex flex-wrap gap-2">
+        {(['all', 'seminar', 'school_visit', 'campaign', 'workshop'] as const).map((type) => (
+          <button
+            key={type}
+            type="button"
+            onClick={() => setTypeFilter(type)}
+            className={`px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-semibold transition cursor-pointer ${
+              typeFilter === type
+                ? 'bg-[#1F3D64] text-white dark:bg-white dark:text-[#0A264C] shadow-sm'
+                : 'bg-white dark:bg-[#0C1E38] text-slate-600 dark:text-slate-300 border border-slate-200/90 dark:border-white/[0.09] hover:border-[#F6AA20]'
+            }`}
+          >
+            {type === 'all' ? t.events.allTypes : t.events[type]}
+          </button>
+        ))}
       </div>
 
       {/* Events List */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {[1, 2].map((k) => (
-            <div key={k} className="h-64 rounded-2xl bg-slate-200/60 dark:bg-white/5 animate-pulse" />
+            <div key={k} className="h-72 rounded-2xl bg-slate-200/60 dark:bg-white/5 animate-pulse" />
           ))}
         </div>
       ) : filteredEvents.length === 0 ? (
-        <div className="rounded-2xl bg-white dark:bg-[#0D203B] border border-dashed border-slate-300 dark:border-white/15 p-10 text-center space-y-2">
-          <CalendarDays className="w-8 h-8 mx-auto text-slate-400" />
+        <div className="havre-card border-dashed p-12 text-center space-y-3">
+          <CalendarDays className="w-9 h-9 mx-auto text-slate-400" />
           <p className="text-sm text-slate-600 dark:text-slate-300">
             {timingTab === 'upcoming' ? t.events.emptyUpcoming : t.events.emptyPrevious}
           </p>
@@ -172,27 +177,30 @@ export const EventsPage: React.FC = () => {
             return (
               <article
                 key={evt.id}
-                className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 overflow-hidden flex flex-col"
+                className="group havre-card overflow-hidden flex flex-col"
               >
                 <SafeImage src={evt.coverImageUrl} alt={pickLocalized(evt.title, lang)} />
-                <div className="p-6 flex-1 flex flex-col space-y-3">
-                  <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                    {t.events[evt.eventType]} · {evt.eventDate}{' '}
-                    {evt.eventTime ? `· ${evt.eventTime}` : ''}
+                <div className="p-6 flex-1 flex flex-col space-y-3.5">
+                  <div className="text-xs font-semibold text-[#C9840A] dark:text-[#FBCA51] tabular-nums">
+                    {t.events[evt.eventType]}
+                    <span aria-hidden="true" className="text-slate-400"> · </span>
+                    <span className="text-slate-500 dark:text-slate-400">
+                      {evt.eventDate} {evt.eventTime ? `· ${evt.eventTime}` : ''}
+                    </span>
                   </div>
-                  <h2 className="text-lg font-bold text-[#0A264C] dark:text-white">
+                  <h2 className="text-lg font-bold text-[#0A264C] dark:text-white leading-snug">
                     {pickLocalized(evt.title, lang)}
                   </h2>
                   <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                     {pickLocalized(evt.description, lang)}
                   </p>
 
-                  <div className="space-y-1.5 pt-2 text-xs text-slate-600 dark:text-slate-300">
-                    <div className="flex items-center gap-2">
+                  <div className="space-y-2 pt-2 text-xs text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-white/[0.06]">
+                    <div className="flex items-center gap-2.5">
                       <MapPin className="w-4 h-4 text-[#F6AA20] shrink-0" />
                       <span>{pickLocalized(evt.location, lang)}</span>
                     </div>
-                    <div className="flex items-center gap-2 tabular-nums">
+                    <div className="flex items-center gap-2.5 tabular-nums">
                       <Users className="w-4 h-4 text-[#F6AA20] shrink-0" />
                       <span>
                         {t.events.capacity}: {evt.capacity > 0 ? evt.capacity : t.events.unlimited}
@@ -201,7 +209,7 @@ export const EventsPage: React.FC = () => {
                   </div>
 
                   {evt.timing === 'previous' && pickLocalized(evt.outcomeReport, lang) && (
-                    <div className="mt-2 p-4 rounded-xl bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200/80 dark:border-white/10">
+                    <div className="mt-1 p-4 rounded-xl bg-[#F5F7FA] dark:bg-[#12284A] border border-slate-200/80 dark:border-white/[0.08]">
                       <p className="text-xs font-bold text-[#0A264C] dark:text-[#FBCA51] mb-1">
                         {t.events.outcomeReport}
                       </p>
@@ -212,9 +220,9 @@ export const EventsPage: React.FC = () => {
                   )}
 
                   {evt.timing === 'upcoming' && (
-                    <div className="mt-auto pt-4">
+                    <div className="mt-auto pt-3">
                       {isRegistered ? (
-                        <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                        <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
                           {t.events.alreadyRegistered}
                         </p>
                       ) : !evt.registrationOpen ? (
@@ -225,7 +233,7 @@ export const EventsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openRegistrationModal(evt)}
-                          className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C] text-xs font-bold hover:opacity-90 transition cursor-pointer"
+                          className="havre-btn-primary text-xs"
                         >
                           {t.actions.register}
                         </button>
@@ -242,18 +250,18 @@ export const EventsPage: React.FC = () => {
       {/* Registration Modal */}
       {selectedEvent && (
         <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#061325]/70 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           onClick={() => setSelectedEvent(null)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/15 p-6 max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-md havre-card p-6 sm:p-7 max-h-[90vh] overflow-y-auto shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 mb-4">
+            <div className="flex items-start justify-between gap-3 mb-5 pb-3 border-b border-slate-100 dark:border-white/[0.08]">
               <div>
-                <h2 className="text-lg font-bold text-[#0A264C] dark:text-white">
+                <h2 className="text-lg font-extrabold text-[#0A264C] dark:text-white">
                   {t.events.registerTitle}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -263,7 +271,7 @@ export const EventsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedEvent(null)}
-                className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
                 aria-label={t.actions.close}
               >
                 <X className="w-5 h-5" />
@@ -271,14 +279,14 @@ export const EventsPage: React.FC = () => {
             </div>
 
             {!firebaseUser ? (
-              <div className="space-y-4 py-4 text-center">
+              <div className="space-y-4 py-5 text-center">
                 <p className="text-sm text-slate-600 dark:text-slate-300">
                   {t.events.signInToRegister}
                 </p>
                 <button
                   type="button"
                   onClick={() => void signInWithGoogle()}
-                  className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C] text-sm font-bold cursor-pointer"
+                  className="havre-btn-primary"
                 >
                   {t.actions.signIn}
                 </button>
@@ -286,72 +294,77 @@ export const EventsPage: React.FC = () => {
             ) : (
               <form onSubmit={handleRegisterSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                     {t.events.fullName} *
                   </label>
                   <input
                     required
+                    maxLength={120}
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                    className="havre-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                     {t.events.email} *
                   </label>
                   <input
                     required
                     type="email"
+                    maxLength={200}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                    className="havre-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                     {t.events.phone}
                   </label>
                   <input
+                    maxLength={40}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     dir="ltr"
-                    className="w-full min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                    className="havre-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                     {t.events.affiliation}
                   </label>
                   <input
+                    maxLength={180}
                     value={affiliation}
                     onChange={(e) => setAffiliation(e.target.value)}
-                    className="w-full min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                    className="havre-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                     {t.events.notes}
                   </label>
                   <textarea
                     rows={3}
+                    maxLength={1000}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="w-full p-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                    className="havre-textarea"
                   />
                 </div>
                 <div className="flex items-center justify-end gap-2 pt-2">
                   <button
                     type="button"
                     onClick={() => setSelectedEvent(null)}
-                    className="px-4 py-2 min-h-[42px] rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    className="havre-btn-secondary"
                   >
                     {t.actions.cancel}
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-5 py-2 min-h-[42px] rounded-lg bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C] text-sm font-bold disabled:opacity-60 cursor-pointer"
+                    className="havre-btn-primary"
                   >
                     {submitting ? t.actions.saving : t.actions.submit}
                   </button>

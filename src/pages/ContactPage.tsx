@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ExternalLink, ShieldAlert } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
+import { PageHeader } from '../components/PageHeader';
 import {
   fetchMyContactMessages,
   fetchOrgSettings,
@@ -45,15 +46,15 @@ export const ContactPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!firebaseUser) return;
+    if (!firebaseUser || submitting) return;
     setSubmitting(true);
     try {
       await submitContactMessage(firebaseUser.uid, {
-        senderName,
-        senderEmail,
+        senderName: senderName.trim(),
+        senderEmail: senderEmail.trim(),
         type,
-        subject,
-        message,
+        subject: subject.trim(),
+        message: message.trim(),
       });
       showToast(t.contact.sendSuccess, 'success');
       setSubject('');
@@ -79,66 +80,65 @@ export const ContactPage: React.FC = () => {
     : [];
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0A264C] dark:text-white">
-          {t.contact.title}
-        </h1>
-        <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-3xl">
-          {t.contact.subtitle}
-        </p>
-      </header>
+    <div className="space-y-9">
+      <PageHeader
+        eyebrow={t.nav.contact}
+        title={t.contact.title}
+        subtitle={t.contact.subtitle}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Form */}
-        <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-6 sm:p-8">
+        <div className="lg:col-span-7 havre-card p-6 sm:p-8">
           {!firebaseUser ? (
-            <div className="text-center space-y-4 py-8">
+            <div className="text-center space-y-4 py-10">
               <p className="text-sm text-slate-600 dark:text-slate-300">{t.contact.signInToSend}</p>
               <button
                 type="button"
                 onClick={() => void signInWithGoogle()}
-                className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C] text-sm font-bold cursor-pointer"
+                className="havre-btn-primary"
               >
                 {t.actions.signIn}
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold mb-1">{t.events.fullName} *</label>
+                  <label className="block text-xs font-semibold mb-1.5">{t.events.fullName} *</label>
                   <input
                     required
+                    maxLength={120}
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
-                    className="w-full min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                    className="havre-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1">{t.events.email} *</label>
+                  <label className="block text-xs font-semibold mb-1.5">{t.events.email} *</label>
                   <input
                     required
                     type="email"
+                    maxLength={200}
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
-                    className="w-full min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                    className="havre-input"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold mb-1">{t.contact.subject} *</label>
+                <label className="block text-xs font-semibold mb-2">{t.contact.subject} *</label>
                 <div className="flex flex-wrap gap-2 mb-3">
                   {(['general_inquiry', 'school_collaboration', 'suggestion'] as const).map((item) => (
                     <button
                       key={item}
                       type="button"
                       onClick={() => setType(item)}
-                      className={`px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold transition cursor-pointer ${
+                      className={`px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-semibold transition cursor-pointer ${
                         type === item
-                          ? 'bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C]'
-                          : 'bg-slate-100 dark:bg-[#132B4F] text-slate-700 dark:text-slate-200'
+                          ? 'bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#061325] shadow-sm'
+                          : 'bg-[#F5F7FA] dark:bg-[#12284A] text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-[#1A355E]'
                       }`}
                     >
                       {t.contact.types[item]}
@@ -147,27 +147,29 @@ export const ContactPage: React.FC = () => {
                 </div>
                 <input
                   required
+                  maxLength={200}
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="w-full min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                  className="havre-input"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold mb-1">{t.contact.message} *</label>
+                <label className="block text-xs font-semibold mb-1.5">{t.contact.message} *</label>
                 <textarea
                   required
                   rows={5}
+                  maxLength={3000}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full p-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                  className="havre-textarea"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-6 py-2.5 min-h-[44px] rounded-xl bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C] text-sm font-bold disabled:opacity-60 cursor-pointer"
+                className="havre-btn-primary"
               >
                 {submitting ? t.actions.saving : t.actions.submit}
               </button>
@@ -177,8 +179,8 @@ export const ContactPage: React.FC = () => {
 
         {/* Sidebar Info */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-6 space-y-3">
-            <h2 className="text-lg font-bold text-[#0A264C] dark:text-white">
+          <div className="havre-card p-6 sm:p-7 space-y-4">
+            <h2 className="text-lg font-extrabold text-[#0A264C] dark:text-white">
               {t.contact.socialTitle}
             </h2>
             {socialLinks.length === 0 ? (
@@ -186,14 +188,14 @@ export const ContactPage: React.FC = () => {
                 {t.contact.noSocialConfigured}
               </p>
             ) : (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2.5">
                 {socialLinks.map((link) => (
                   <a
                     key={link.label}
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#F6F8FB] dark:bg-[#132B4F] text-sm font-semibold text-[#0A264C] dark:text-white hover:border-[#F6AA20] border border-transparent transition"
+                    className="flex items-center justify-between px-4 py-3 rounded-xl bg-[#F5F7FA] dark:bg-[#12284A] text-sm font-semibold text-[#0A264C] dark:text-white hover:border-[#F6AA20] border border-transparent transition"
                   >
                     <span>{link.label}</span>
                     <ExternalLink className="w-4 h-4 text-[#F6AA20]" />
@@ -203,8 +205,10 @@ export const ContactPage: React.FC = () => {
             )}
           </div>
 
-          <div className="rounded-2xl bg-[#EEF3F9] dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-6 flex items-start gap-3">
-            <ShieldAlert className="w-5 h-5 text-[#1F3D64] dark:text-[#FBCA51] shrink-0 mt-0.5" />
+          <div className="havre-card p-6 flex items-start gap-3.5 bg-[#EEF3F9]/75 dark:bg-[#0C1E38]">
+            <span className="w-10 h-10 rounded-xl bg-[#0A264C]/10 dark:bg-[#F6AA20]/15 flex items-center justify-center shrink-0">
+              <ShieldAlert className="w-5 h-5 text-[#0A264C] dark:text-[#FBCA51]" />
+            </span>
             <div className="space-y-1">
               <h2 className="text-sm font-bold text-[#0A264C] dark:text-white">
                 {t.contact.supportTitle}
@@ -220,32 +224,29 @@ export const ContactPage: React.FC = () => {
       {/* User Submitted Messages */}
       {firebaseUser && (
         <section className="space-y-4">
-          <h2 className="text-xl font-bold text-[#0A264C] dark:text-white">
+          <h2 className="text-xl font-extrabold text-[#0A264C] dark:text-white">
             {t.contact.myMessagesTitle}
           </h2>
           {messages.length === 0 ? (
-            <div className="rounded-2xl bg-white dark:bg-[#0D203B] border border-dashed border-slate-300 dark:border-white/15 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            <div className="havre-card border-dashed p-10 text-center text-sm text-slate-500 dark:text-slate-400">
               {t.contact.emptyMessages}
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-5 space-y-2"
-                >
+                <div key={msg.id} className="havre-card p-6 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                     <span>{t.contact.types[msg.type]}</span>
-                    <span className="font-semibold text-[#0A264C] dark:text-[#FBCA51]">
+                    <span className="font-bold text-[#C9840A] dark:text-[#FBCA51]">
                       {t.status[msg.status]}
                     </span>
                   </div>
                   <h3 className="text-base font-bold text-[#0A264C] dark:text-white">{msg.subject}</h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-wrap">
+                  <p className="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
                     {msg.message}
                   </p>
                   {msg.adminReply && (
-                    <div className="p-3 rounded-xl bg-[#F6F8FB] dark:bg-[#132B4F] text-xs">
+                    <div className="p-3.5 rounded-xl bg-[#F5F7FA] dark:bg-[#12284A] text-xs mt-1">
                       <span className="font-bold text-[#1F3D64] dark:text-[#FBCA51]">
                         {t.schools.adminResponse}:{' '}
                       </span>

@@ -3,6 +3,7 @@ import { LogIn, LogOut, ShieldCheck, User } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { ROLE_LABELS } from '../i18n/translations';
 import { PWAInstallButton } from '../components/PWAInstallButton';
+import { PageHeader } from '../components/PageHeader';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import {
   cancelMyEventRegistration,
@@ -59,11 +60,11 @@ export const ProfilePage: React.FC = () => {
 
   const handleSavePreferences = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!firebaseUser) return;
+    if (!firebaseUser || saving) return;
     setSaving(true);
     try {
       await updateOwnPreferences({
-        displayName,
+        displayName: displayName.trim(),
         preferredLanguage,
         emailNotifications,
         eventAlerts,
@@ -89,17 +90,13 @@ export const ProfilePage: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto space-y-8">
-      <header className="space-y-1">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0A264C] dark:text-white">
-          {t.profile.title}
-        </h1>
-      </header>
+      <PageHeader eyebrow={t.nav.profile} title={t.profile.title} />
 
       {/* Account Card */}
-      <section className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-6 sm:p-8 space-y-5">
+      <section className="havre-card p-6 sm:p-8 space-y-5">
         {!firebaseUser ? (
           <div className="space-y-4">
-            <h2 className="text-lg font-bold text-[#0A264C] dark:text-white">
+            <h2 className="text-lg font-extrabold text-[#0A264C] dark:text-white">
               {t.profile.guestTitle}
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -108,7 +105,7 @@ export const ProfilePage: React.FC = () => {
             <button
               type="button"
               onClick={() => void signInWithGoogle()}
-              className="inline-flex items-center gap-2 px-5 py-3 min-h-[44px] rounded-xl bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C] text-sm font-bold cursor-pointer"
+              className="havre-btn-primary"
             >
               <LogIn className="w-4 h-4" />
               {t.actions.signIn}
@@ -122,7 +119,7 @@ export const ProfilePage: React.FC = () => {
                   src={profile.photoURL}
                   alt={profile.displayName}
                   referrerPolicy="no-referrer"
-                  className="w-16 h-16 rounded-2xl object-cover shrink-0"
+                  className="w-16 h-16 rounded-2xl object-cover shrink-0 ring-1 ring-slate-200 dark:ring-white/10"
                 />
               ) : (
                 <div className="w-16 h-16 rounded-2xl bg-[#0A264C] text-[#FBCA51] flex items-center justify-center shrink-0">
@@ -136,7 +133,7 @@ export const ProfilePage: React.FC = () => {
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate" dir="ltr">
                   {firebaseUser.email}
                 </p>
-                <p className="text-xs font-semibold text-[#F6AA20] mt-1">
+                <p className="text-xs font-bold text-[#C9840A] dark:text-[#FBCA51] mt-1">
                   {t.profile.roleLabel}: {ROLE_LABELS[isSuperAdmin ? 'super_admin' : (profile?.role || 'user')][lang]}
                 </p>
               </div>
@@ -147,7 +144,7 @@ export const ProfilePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('admin')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C] text-xs font-bold cursor-pointer"
+                  className="havre-btn-primary min-h-[42px] text-xs"
                 >
                   <ShieldCheck className="w-4 h-4" />
                   {t.profile.openAdminDashboard}
@@ -156,7 +153,7 @@ export const ProfilePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void logout()}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl border border-slate-200 dark:border-white/15 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/10 cursor-pointer"
+                className="havre-btn-secondary min-h-[42px] text-xs"
               >
                 <LogOut className="w-4 h-4" />
                 {t.actions.signOut}
@@ -167,11 +164,13 @@ export const ProfilePage: React.FC = () => {
       </section>
 
       {/* Preferences */}
-      <section className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-6 sm:p-8 space-y-5">
-        <h2 className="text-lg font-bold text-[#0A264C] dark:text-white">{t.profile.preferences}</h2>
+      <section className="havre-card p-6 sm:p-8 space-y-5">
+        <h2 className="text-lg font-extrabold text-[#0A264C] dark:text-white">
+          {t.profile.preferences}
+        </h2>
 
         {!firebaseUser ? (
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
               {t.actions.language}
             </label>
@@ -185,10 +184,10 @@ export const ProfilePage: React.FC = () => {
                   key={opt.code}
                   type="button"
                   onClick={() => setLanguage(opt.code)}
-                  className={`py-2.5 min-h-[42px] rounded-lg text-xs font-semibold cursor-pointer ${
+                  className={`py-2.5 min-h-[42px] rounded-xl text-xs font-semibold transition cursor-pointer ${
                     lang === opt.code
-                      ? 'bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C]'
-                      : 'bg-slate-100 dark:bg-[#132B4F] text-slate-700 dark:text-slate-200'
+                      ? 'bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#061325] shadow-sm'
+                      : 'bg-[#F5F7FA] dark:bg-[#12284A] text-slate-700 dark:text-slate-200'
                   }`}
                 >
                   {opt.label}
@@ -199,20 +198,21 @@ export const ProfilePage: React.FC = () => {
         ) : (
           <form onSubmit={handleSavePreferences} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold mb-1">{t.profile.displayName}</label>
+              <label className="block text-xs font-semibold mb-1.5">{t.profile.displayName}</label>
               <input
+                maxLength={120}
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className="w-full max-w-md min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                className="havre-input max-w-md"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold mb-1">{t.actions.language}</label>
+              <label className="block text-xs font-semibold mb-1.5">{t.actions.language}</label>
               <select
                 value={preferredLanguage}
                 onChange={(e) => setPreferredLanguage(e.target.value as Language)}
-                className="w-full max-w-xs min-h-[42px] px-3 rounded-lg bg-[#F6F8FB] dark:bg-[#132B4F] border border-slate-200 dark:border-white/15 text-sm"
+                className="havre-input max-w-xs"
               >
                 <option value="ku">کوردی بادینی (Kurdish Badini)</option>
                 <option value="ar">العربية (Arabic)</option>
@@ -220,13 +220,13 @@ export const ProfilePage: React.FC = () => {
               </select>
             </div>
 
-            <div className="space-y-2.5 pt-1">
+            <div className="space-y-3 pt-1">
               <label className="flex items-center gap-3 text-sm cursor-pointer">
                 <input
                   type="checkbox"
                   checked={emailNotifications}
                   onChange={(e) => setEmailNotifications(e.target.checked)}
-                  className="w-4 h-4 accent-[#0A264C]"
+                  className="w-4 h-4 accent-[#0A264C] dark:accent-[#F6AA20]"
                 />
                 <span>{t.profile.emailNotifications}</span>
               </label>
@@ -235,7 +235,7 @@ export const ProfilePage: React.FC = () => {
                   type="checkbox"
                   checked={eventAlerts}
                   onChange={(e) => setEventAlerts(e.target.checked)}
-                  className="w-4 h-4 accent-[#0A264C]"
+                  className="w-4 h-4 accent-[#0A264C] dark:accent-[#F6AA20]"
                 />
                 <span>{t.profile.eventAlerts}</span>
               </label>
@@ -244,7 +244,7 @@ export const ProfilePage: React.FC = () => {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C] text-sm font-bold disabled:opacity-60 cursor-pointer"
+              className="havre-btn-primary"
             >
               {saving ? t.actions.saving : t.actions.save}
             </button>
@@ -253,8 +253,8 @@ export const ProfilePage: React.FC = () => {
       </section>
 
       {/* Install App PWA Section */}
-      <section className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-6 space-y-3">
-        <h2 className="text-lg font-bold text-[#0A264C] dark:text-white">
+      <section className="havre-card p-6 sm:p-7 space-y-3">
+        <h2 className="text-lg font-extrabold text-[#0A264C] dark:text-white">
           {t.profile.pwaSectionTitle}
         </h2>
         <p className="text-sm text-slate-600 dark:text-slate-300">
@@ -265,16 +265,16 @@ export const ProfilePage: React.FC = () => {
 
       {/* My Event Registrations */}
       {firebaseUser && (
-        <section className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-6 space-y-4">
-          <h2 className="text-lg font-bold text-[#0A264C] dark:text-white">
+        <section className="havre-card p-6 sm:p-7 space-y-4">
+          <h2 className="text-lg font-extrabold text-[#0A264C] dark:text-white">
             {t.profile.myRegistrations}
           </h2>
           {registrations.length === 0 ? (
             <p className="text-sm text-slate-500 dark:text-slate-400">{t.profile.noRegistrations}</p>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-white/10">
+            <div className="divide-y divide-slate-100 dark:divide-white/[0.08]">
               {registrations.map((reg) => (
-                <div key={reg.id} className="py-3 flex flex-wrap items-center justify-between gap-2">
+                <div key={reg.id} className="py-3.5 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-sm font-bold text-[#0A264C] dark:text-white">
                       {reg.eventTitleEn}
@@ -287,7 +287,7 @@ export const ProfilePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => void handleCancelRegistration(reg.id)}
-                      className="text-xs font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer"
+                      className="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
                     >
                       {t.actions.cancel}
                     </button>
