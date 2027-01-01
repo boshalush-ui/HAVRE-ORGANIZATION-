@@ -783,12 +783,14 @@ export async function claimOwnerWithOneTimeCode(
   }
 
   const userRef = doc(db, 'users', userMeta.uid);
-  let userDocExists = true;
+  let userDocExists = false;
   try {
     const snap = await getDoc(userRef);
     userDocExists = snap.exists();
   } catch (err) {
+    const code = (err as { code?: string })?.code || 'precheck-failed';
     console.error('Owner claim pre-check failed:', err);
+    throw new Error(`CLAIM_FAILED:read-${code}`);
   }
 
   const batch = writeBatch(db);
@@ -825,7 +827,7 @@ export async function claimOwnerWithOneTimeCode(
   } catch (err) {
     const code = (err as { code?: string })?.code || 'unknown';
     const message = err instanceof Error ? err.message : String(err);
-    console.error('Owner claim failed:', { code, message });
-    throw new Error(`CLAIM_FAILED:${code}`);
+    console.error('Owner claim failed:', { code, message, userDocExists, emailVerified: userMeta.emailVerified });
+    throw new Error(`CLAIM_FAILED:${userDocExists ? 'upd' : 'new'}-${code}`);
   }
 }

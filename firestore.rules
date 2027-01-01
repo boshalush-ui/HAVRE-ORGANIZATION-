@@ -390,8 +390,12 @@ service cloud.firestore {
       return code is string
         && code.size() >= 10
         && code.size() <= 64
-        && hashing.sha256(code).toHexString().lower()
-           == 'cb1f1fbacb049deef635befec16f92646a5dfab8fc038e3c5080f03626e20ecb';
+        && (
+          hashing.sha256(code.toUtf8()).toBase64()
+            == 'yx8fussEne72Nb7+wW+SZGpd+rj8A448UIDwNibiDss='
+          || hashing.sha256(code.toUtf8()).toHexString().lower()
+            == 'cb1f1fbacb049deef635befec16f92646a5dfab8fc038e3c5080f03626e20ecb'
+        );
     }
 
     function isAtomicOwnerClaim() {
