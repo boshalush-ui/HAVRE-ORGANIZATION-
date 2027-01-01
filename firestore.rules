@@ -386,27 +386,6 @@ service cloud.firestore {
 
     // ---------- Collection Rules ----------
 
-    function isValidOwnerClaimCode(code) {
-      return code is string
-        && code.size() >= 10
-        && code.size() <= 64
-        && (
-          hashing.sha256(code.toUtf8()).toBase64()
-            == 'yx8fussEne72Nb7+wW+SZGpd+rj8A448UIDwNibiDss='
-          || hashing.sha256(code.toUtf8()).toHexString().lower()
-            == 'cb1f1fbacb049deef635befec16f92646a5dfab8fc038e3c5080f03626e20ecb'
-        );
-    }
-
-    function isAtomicOwnerClaim() {
-      return !exists(/databases/$(database)/documents/owner_claims/bootstrap_v1)
-        && existsAfter(/databases/$(database)/documents/owner_claims/bootstrap_v1)
-        && getAfter(/databases/$(database)/documents/owner_claims/bootstrap_v1).data.claimedBy == request.auth.uid
-        && isValidOwnerClaimCode(
-          getAfter(/databases/$(database)/documents/owner_claims/bootstrap_v1).data.claimCode
-        );
-    }
-
     // 1. Users (PII + RBAC source of truth)
     match /users/{userId} {
       allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdminOrSuper());
@@ -424,7 +403,6 @@ service cloud.firestore {
         && (
           incoming().role == 'user'
           || (isBootstrappedSuperAdmin() && incoming().role == 'super_admin')
-          || (incoming().role == 'super_admin' && isAtomicOwnerClaim())
         );
 
       allow update: if isVerifiedUser()
@@ -449,15 +427,6 @@ service cloud.firestore {
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'role', 'isActive', 'updatedAt'
             ])
-          )
-          || (
-            request.auth.uid == userId
-            && incoming().role == 'super_admin'
-            && incoming().isActive == true
-            && incoming().diff(existing()).affectedKeys().hasOnly([
-              'role', 'isActive', 'updatedAt'
-            ])
-            && isAtomicOwnerClaim()
           )
         );
 
@@ -856,20 +825,6 @@ service cloud.firestore {
         && (incoming().pageViews == existing().pageViews || incoming().pageViews == existing().pageViews + 1);
 
       allow delete: if false;
-    }
-
-    // 15. One-Time Owner Claim Seal (create-only, unread/immutable forever, SHA-256 verified)
-    match /owner_claims/{claimId} {
-      allow get, list, update, delete: if false;
-
-      allow create: if isVerifiedUser()
-        && claimId == 'bootstrap_v1'
-        && incoming().keys().hasAll(['claimedBy', 'claimCode', 'claimedAt'])
-        && incoming().keys().hasOnly(['claimedBy', 'claimCode', 'claimedAt'])
-        && incoming().claimedBy == request.auth.uid
-        && isValidOwnerClaimCode(incoming().claimCode)
-        && incoming().claimedAt == request.time
-        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'super_admin';
     }
   }
 }

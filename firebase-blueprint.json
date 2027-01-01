@@ -286,17 +286,6 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["date", "visits", "uniqueVisitors", "pageViews", "updatedAt"]
-    },
-    "OwnerClaim": {
-      "title": "OwnerClaim",
-      "description": "Write-once cryptographic seal recording one-time super_admin claim execution (never readable by clients).",
-      "type": "object",
-      "properties": {
-        "claimedBy": { "type": "string", "maxLength": 128 },
-        "claimCode": { "type": "string", "minLength": 10, "maxLength": 64 },
-        "claimedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["claimedBy", "claimCode", "claimedAt"]
     }
   },
   "firestore": {
@@ -355,10 +344,6 @@
     "/site_daily_stats/{dateKey}": {
       "schema": { "$ref": "#/entities/DailySiteStat" },
       "description": "Daily aggregate visitor metrics readable strictly by administrators."
-    },
-    "/owner_claims/{claimId}": {
-      "schema": { "$ref": "#/entities/OwnerClaim" },
-      "description": "Write-once, unreadable seal preventing reuse of a one-time owner claim code."
     }
   }
 }

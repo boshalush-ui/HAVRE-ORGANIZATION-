@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { KeyRound, LogIn, LogOut, ShieldCheck, User } from 'lucide-react';
+import { LogIn, LogOut, ShieldCheck, User } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { ROLE_LABELS } from '../i18n/translations';
 import { PWAInstallButton } from '../components/PWAInstallButton';
@@ -7,7 +7,6 @@ import { PageHeader } from '../components/PageHeader';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import {
   cancelMyEventRegistration,
-  claimOwnerWithOneTimeCode,
   fetchMyEventRegistrations,
 } from '../lib/firestoreService';
 import type { EventRegistration, Language } from '../types';
@@ -22,7 +21,6 @@ export const ProfilePage: React.FC = () => {
     signInWithGoogle,
     logout,
     updateOwnPreferences,
-    refreshProfile,
     isStaff,
     isSuperAdmin,
     navigate,
@@ -35,8 +33,6 @@ export const ProfilePage: React.FC = () => {
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [eventAlerts, setEventAlerts] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [claimCode, setClaimCode] = useState('');
-  const [claiming, setClaiming] = useState(false);
   const [registrations, setRegistrations] = useState<EventRegistration[]>([]);
 
   useEffect(() => {
@@ -89,77 +85,6 @@ export const ProfilePage: React.FC = () => {
       );
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to cancel', 'error');
-    }
-  };
-
-  const handleClaimOwner = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!firebaseUser || claiming || !claimCode.trim()) return;
-    setClaiming(true);
-    try {
-      await claimOwnerWithOneTimeCode(
-        {
-          uid: firebaseUser.uid,
-          email: firebaseUser.email || '',
-          emailVerified: firebaseUser.emailVerified,
-          displayName: profile?.displayName || firebaseUser.displayName || '',
-          photoURL: profile?.photoURL || firebaseUser.photoURL || '',
-          preferredLanguage: lang,
-        },
-        claimCode
-      );
-      setClaimCode('');
-      await refreshProfile();
-      showToast(
-        lang === 'ar'
-          ? 'تم تفعيل دور المالك بنجاح لهذا الحساب (الكود مستخدم الآن ولا يعمل مرة أخرى).'
-          : lang === 'ku'
-          ? 'دورێ خودانێ ڕێکخراوێ ب سەرکەفتی بۆ ئەڤێ هەژمارێ هاتە چالاککرن (کۆد بۆ ئێک جار بوو).'
-          : 'Owner role activated! This one-time code is now permanently locked.',
-        'success'
-      );
-    } catch (err) {
-      const code = err instanceof Error ? err.message : '';
-      if (code === 'EMAIL_NOT_VERIFIED') {
-        showToast(
-          lang === 'ar'
-            ? 'البريد الإلكتروني لهذا الحساب غير موثّق لدى Google.'
-            : lang === 'ku'
-            ? 'ئیمێلێ ئەڤێ هەژمارێ نە پشتڕاستکرییە.'
-            : 'This account email is not verified.',
-          'error'
-        );
-      } else if (code === 'BAD_FORMAT') {
-        showToast(
-          lang === 'ar'
-            ? 'صيغة الكود غير مكتملة. تأكد من نسخ الكود بالكامل (مثال: HVR-XXXX-XXXX-XXXX-XXXX).'
-            : lang === 'ku'
-            ? 'شێوێ کۆدی نە تمامە. ژ کۆپیکرنا تمام یا کۆدی پشتڕاست بە.'
-            : 'Incomplete code format. Make sure you copied the entire code.',
-          'error'
-        );
-      } else if (code.includes('unavailable') || code.includes('network')) {
-        showToast(
-          lang === 'ar'
-            ? 'تعذّر الاتصال بقاعدة البيانات. تحقق من الإنترنت وأعد المحاولة.'
-            : lang === 'ku'
-            ? 'گرێدان ل گەل داتابەیسێ نەچێبوو. ئینتەرنێتا خۆ بپشکنە.'
-            : 'Could not reach the database. Check your connection and try again.',
-          'error'
-        );
-      } else {
-        const tag = code.startsWith('CLAIM_FAILED:') ? ` (${code.replace('CLAIM_FAILED:', '')})` : '';
-        showToast(
-          lang === 'ar'
-            ? `الكود غير صحيح أو سبق استخدامه أو تم رفضه من الخادم.${tag}`
-            : lang === 'ku'
-            ? `کۆد نە دروستە یان پێشتر هاتیە بکارئینان یان هاتیە ڕەتکرن.${tag}`
-            : `Invalid code, already used, or rejected by server.${tag}`,
-          'error'
-        );
-      }
-    } finally {
-      setClaiming(false);
     }
   };
 
@@ -326,61 +251,6 @@ export const ProfilePage: React.FC = () => {
           </form>
         )}
       </section>
-
-      {/* One-Time Owner Claim Code (shown only until claimed) */}
-      {firebaseUser && profile?.role !== 'super_admin' && (
-        <section className="havre-card p-6 sm:p-7 space-y-4">
-          <div className="flex items-start gap-3">
-            <span className="w-10 h-10 rounded-xl bg-[#F6AA20]/15 flex items-center justify-center shrink-0">
-              <KeyRound className="w-5 h-5 text-[#C9840A] dark:text-[#FBCA51]" />
-            </span>
-            <div className="space-y-1">
-              <h2 className="text-base sm:text-lg font-extrabold text-[#0A264C] dark:text-white">
-                {lang === 'ar'
-                  ? 'تفعيل دور المالك (كود لمرة واحدة)'
-                  : lang === 'ku'
-                  ? 'چالاککرنا خودانێ ڕێکخراوێ (کۆدێ ئێک جار)'
-                  : 'Claim Owner Role (One-Time Code)'}
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {lang === 'ar'
-                  ? 'أدخل كود التفعيل المخصّص لمرة واحدة لترقية هذا الحساب مباشرةً إلى مالك المنظمة. بعد الاستخدام يُغلق الكود نهائياً في قاعدة البيانات.'
-                  : lang === 'ku'
-                  ? 'کۆدێ ئێک جار یێ تایبەت بنڤیسە دا کو ئەڤ هەژمارە ببیتە خودانێ ڕێکخراوێ. پشتی بکارئینانێ کۆد ب یەکجاری دئێتە گرتن.'
-                  : 'Enter the single-use verification code to promote this account to Organization Owner. Once used, it is permanently sealed.'}
-              </p>
-            </div>
-          </div>
-
-          <form onSubmit={handleClaimOwner} className="flex flex-col sm:flex-row gap-3">
-            <input
-              type="text"
-              dir="ltr"
-              required
-              autoComplete="off"
-              spellCheck={false}
-              maxLength={64}
-              value={claimCode}
-              onChange={(e) => setClaimCode(e.target.value)}
-              placeholder="HVR-XXXX-XXXX-XXXX-XXXX"
-              className="havre-input font-mono tracking-wider uppercase sm:max-w-sm"
-            />
-            <button
-              type="submit"
-              disabled={claiming || !claimCode.trim()}
-              className="havre-btn-primary shrink-0"
-            >
-              {claiming
-                ? t.actions.saving
-                : lang === 'ar'
-                ? 'تفعيل دور المالك'
-                : lang === 'ku'
-                ? 'چالاککرن'
-                : 'Activate Owner Role'}
-            </button>
-          </form>
-        </section>
-      )}
 
       {/* Install App PWA Section */}
       <section className="havre-card p-6 sm:p-7 space-y-3">
