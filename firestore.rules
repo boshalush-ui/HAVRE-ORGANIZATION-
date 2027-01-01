@@ -428,6 +428,21 @@ service cloud.firestore {
               'role', 'isActive', 'updatedAt'
             ])
           )
+          || (
+            request.auth.uid == userId
+            && incoming().role == 'super_admin'
+            && incoming().isActive == true
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'role', 'isActive', 'updatedAt'
+            ])
+            && !exists(/databases/$(database)/documents/owner_claims/bootstrap_v1)
+            && existsAfter(/databases/$(database)/documents/owner_claims/bootstrap_v1)
+            && getAfter(/databases/$(database)/documents/owner_claims/bootstrap_v1).data.claimedBy == request.auth.uid
+            && hashing.sha256(
+              getAfter(/databases/$(database)/documents/owner_claims/bootstrap_v1).data.claimCode.toUtf8()
+            ).toHexString().lower()
+               == 'cb1f1fbacb049deef635befec16f92646a5dfab8fc038e3c5080f03626e20ecb'
+          )
         );
 
       allow delete: if false;
@@ -825,6 +840,24 @@ service cloud.firestore {
         && (incoming().pageViews == existing().pageViews || incoming().pageViews == existing().pageViews + 1);
 
       allow delete: if false;
+    }
+
+    // 15. One-Time Owner Claim Seal (create-only, unread/immutable forever, SHA-256 verified)
+    match /owner_claims/{claimId} {
+      allow get, list, update, delete: if false;
+
+      allow create: if isVerifiedUser()
+        && claimId == 'bootstrap_v1'
+        && incoming().keys().hasAll(['claimedBy', 'claimCode', 'claimedAt'])
+        && incoming().keys().hasOnly(['claimedBy', 'claimCode', 'claimedAt'])
+        && incoming().claimedBy == request.auth.uid
+        && incoming().claimCode is string
+        && incoming().claimCode.size() >= 10
+        && incoming().claimCode.size() <= 64
+        && hashing.sha256(incoming().claimCode.toUtf8()).toHexString().lower()
+           == 'cb1f1fbacb049deef635befec16f92646a5dfab8fc038e3c5080f03626e20ecb'
+        && incoming().claimedAt == request.time
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'super_admin';
     }
   }
 }

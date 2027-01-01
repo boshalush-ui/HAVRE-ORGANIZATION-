@@ -41,6 +41,7 @@ interface AppContextValue {
     emailNotifications: boolean;
     eventAlerts: boolean;
   }) => Promise<void>;
+  refreshProfile: () => Promise<void>;
   isSuperAdmin: boolean;
   isAdminOrSuper: boolean;
   isContentManager: boolean;
@@ -284,6 +285,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [firebaseUser]
   );
 
+  const refreshProfile = useCallback(async () => {
+    if (!firebaseUser) return;
+    try {
+      const snap = await getDoc(doc(db, 'users', firebaseUser.uid));
+      if (snap.exists()) {
+        setProfile(snap.data() as UserProfile);
+      }
+    } catch (err) {
+      console.error('Failed to refresh user profile:', err);
+    }
+  }, [firebaseUser]);
+
   const role = profile?.role || 'user';
   const isBootstrappedEmail =
     Boolean(firebaseUser?.emailVerified) &&
@@ -312,6 +325,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       signInWithGoogle,
       logout,
       updateOwnPreferences,
+      refreshProfile,
       isSuperAdmin,
       isAdminOrSuper,
       isContentManager,
@@ -336,6 +350,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       signInWithGoogle,
       logout,
       updateOwnPreferences,
+      refreshProfile,
       isSuperAdmin,
       isAdminOrSuper,
       isContentManager,

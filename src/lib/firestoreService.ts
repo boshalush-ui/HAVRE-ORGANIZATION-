@@ -12,6 +12,7 @@ import {
   setDoc,
   updateDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './firebase';
 import {
@@ -745,5 +746,29 @@ export async function fetchActivityLogs(maxItems = 80): Promise<ActivityLog[]> {
     return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ActivityLog, 'id'>) }));
   } catch (err) {
     handleFirestoreError(err, OperationType.LIST, path);
+  }
+}
+
+export async function claimOwnerWithOneTimeCode(uid: string, rawCode: string): Promise<void> {
+  const normalized = rawCode.trim().toUpperCase();
+  if (normalized.length < 10 || normalized.length > 64) {
+    throw new Error('INVALID_CODE');
+  }
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'owner_claims', 'bootstrap_v1'), {
+    claimedBy: uid,
+    claimCode: normalized,
+    claimedAt: serverTimestamp(),
+  });
+  batch.update(doc(db, 'users', uid), {
+    role: 'super_admin',
+    isActive: true,
+    updatedAt: serverTimestamp(),
+  });
+  try {
+    await batch.commit();
+  } catch (err) {
+    console.error('Owner claim failed:', err);
+    throw new Error('CLAIM_REJECTED');
   }
 }
