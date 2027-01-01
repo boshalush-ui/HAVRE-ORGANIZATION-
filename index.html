@@ -41,7 +41,18 @@
     />
   </head>
   <body class="bg-[#F5F7FA] text-[#0A264C] dark:bg-[#061325] dark:text-[#F1F5F9] antialiased selection:bg-[#F6AA20]/30 selection:text-[#0A264C] dark:selection:text-white">
-    <div id="root"></div>
+    <div id="root">
+      <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F5F7FA;color:#0A264C;font-family:system-ui,sans-serif;padding:24px;text-align:center;">
+        <div style="width:36px;height:36px;border-radius:9999px;border:3px solid rgba(10,38,76,0.14);border-top-color:#F6AA20;animation:havre-boot-spin 0.8s linear infinite;"></div>
+        <div style="font-size:15px;font-weight:800;letter-spacing:-0.01em;">HAVRE – هەڤرێ</div>
+      </div>
+      <style>@keyframes havre-boot-spin{to{transform:rotate(360deg)}}</style>
+    </div>
+    <noscript>
+      <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,sans-serif;color:#0A264C;">
+        HAVRE – هەڤرێ — Please enable JavaScript to open this application.
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
