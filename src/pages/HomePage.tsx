@@ -14,6 +14,7 @@ import { useApp } from '../contexts/AppContext';
 import { HavreLogo } from '../components/HavreLogo';
 import { SafeImage } from '../components/SafeImage';
 import { PWAInstallButton } from '../components/PWAInstallButton';
+import { StatsSection } from '../components/StatsSection';
 import {
   fetchPublishedAnnouncements,
   fetchPublishedArticles,
@@ -168,6 +169,9 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Live Statistics: HAVRE IN NUMBERS */}
+      <StatsSection />
 
       {/* Featured Campaigns & Announcements */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">

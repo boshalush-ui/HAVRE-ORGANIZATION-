@@ -224,9 +224,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch (err) {
       const code = (err as { code?: string })?.code;
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+      if (code === 'auth/internal-error') {
+        const msg =
+          lang === 'ku'
+            ? 'خزمەتگوزاریا چوونا ژوور دەمکی خاڤ بوو. هیڤیە چەند چرکەیان چاڤەڕێ بە و دوبارە هەولبدە.'
+            : lang === 'ar'
+            ? 'حدث تأخير مؤقت من خوادم تسجيل الدخول. يرجى الانتظار بضع ثوانٍ والمحاولة مرة أخرى.'
+            : 'Temporary sign-in server timeout. Please wait a few seconds and try again.';
+        showToast(msg, 'error');
+        return;
+      }
       showToast(err instanceof Error ? err.message : 'Sign-in failed', 'error');
     }
-  }, [showToast]);
+  }, [lang, showToast]);
 
   const logout = useCallback(async () => {
     await signOut(auth);

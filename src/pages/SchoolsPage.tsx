@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { School as SchoolIcon } from 'lucide-react';
+import { School as SchoolIcon, Clock } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import {
   fetchActiveSchools,
   fetchMySchoolRequests,
   submitSchoolRequest,
 } from '../lib/firestoreService';
+import { PROPOSED_SEMINAR_FORMAT, SCHOOL_ACTIVITY_PROCEDURES } from '../data/orgFramework';
 import { pickLocalized, type School, type SchoolRequest, type SchoolRequestType } from '../types';
 
 export const SchoolsPage: React.FC = () => {
@@ -330,6 +331,81 @@ export const SchoolsPage: React.FC = () => {
           </div>
         )
       )}
+
+      {/* School Activities & Procedures (10 Steps) */}
+      <section className="pt-6 border-t border-slate-200 dark:border-white/10 space-y-5">
+        <div className="space-y-1">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#0A264C] dark:text-white">
+            {t.framework.proceduresTitle}
+          </h2>
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            {t.framework.proceduresSubtitle}
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {SCHOOL_ACTIVITY_PROCEDURES.map((step, idx) => (
+            <div
+              key={idx}
+              className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-4 space-y-1.5"
+            >
+              <span className="text-xs font-extrabold text-[#F6AA20] tabular-nums">
+                {String(idx + 1).padStart(2, '0')}
+              </span>
+              <p className="text-xs sm:text-sm font-medium text-[#0A264C] dark:text-slate-100 leading-snug">
+                {step[lang]}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Proposed 40-Minute Seminar Structure */}
+      <section className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-start gap-3">
+            <Clock className="w-5 h-5 text-[#F6AA20] shrink-0 mt-1" />
+            <div className="space-y-0.5">
+              <h2 className="text-lg font-bold text-[#0A264C] dark:text-white">
+                {t.framework.seminarFormatTitle}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {t.framework.seminarFormatNote}
+              </p>
+            </div>
+          </div>
+          <span className="text-xs font-bold text-[#F6AA20] shrink-0">
+            {t.framework.proposedBadge}
+          </span>
+        </div>
+        <div className="flex h-3 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-white/10">
+          {PROPOSED_SEMINAR_FORMAT.map((seg, idx) => {
+            const colors = ['bg-[#0A264C]', 'bg-[#1F3D64]', 'bg-[#F6AA20]', 'bg-[#FBCA51]', 'bg-slate-400'];
+            const flexRatios = ['flex-1', 'flex-[3]', 'flex-[2]', 'flex-1', 'flex-1'];
+            return (
+              <div
+                key={idx}
+                className={`${colors[idx % colors.length]} ${flexRatios[idx % flexRatios.length]}`}
+                title={`${seg.minutes} ${t.framework.minutesUnit}: ${seg.label[lang]}`}
+              />
+            );
+          })}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {PROPOSED_SEMINAR_FORMAT.map((seg, idx) => (
+            <div
+              key={idx}
+              className="rounded-xl bg-[#F6F8FB] dark:bg-[#132B4F] p-3.5 space-y-1"
+            >
+              <div className="text-xs font-extrabold text-[#1F3D64] dark:text-[#FBCA51] tabular-nums">
+                {seg.minutes} {t.framework.minutesUnit}
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-200 leading-snug">
+                {seg.label[lang]}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 };

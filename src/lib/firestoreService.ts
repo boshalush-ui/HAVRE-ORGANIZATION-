@@ -432,6 +432,7 @@ export async function saveEvent(
     },
     coverImageUrl: sanitizeHttpsUrl(data.coverImageUrl).slice(0, 500),
     capacity: Math.max(0, Math.min(10000, Number(data.capacity) || 0)),
+    studentsReached: Math.max(0, Math.min(50000, Number(data.studentsReached) || 0)),
     registrationOpen: Boolean(data.registrationOpen),
     status: data.status,
     updatedAt: serverTimestamp(),

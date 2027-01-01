@@ -4,6 +4,7 @@ import { useApp } from '../contexts/AppContext';
 import { OFFICIAL_CATEGORIES, ROLE_LABELS } from '../i18n/translations';
 import { OFFICIAL_LEADERSHIP_TEAM } from '../data/officialTeam';
 import { LocalizedFieldInputs } from '../components/admin/LocalizedFieldInputs';
+import { AnalyticsPanel } from '../components/admin/AnalyticsPanel';
 import {
   deleteEntity,
   fetchActivityLogs,
@@ -50,6 +51,7 @@ import {
 
 type AdminTab =
   | 'overview'
+  | 'analytics'
   | 'articles'
   | 'events'
   | 'announcements'
@@ -134,6 +136,7 @@ export const AdminDashboard: React.FC = () => {
     location: { ...EMPTY_LOCALIZED },
     coverImageUrl: '',
     capacity: 50,
+    studentsReached: 0,
     registrationOpen: true,
     status: 'published' as 'draft' | 'published',
   });
@@ -264,6 +267,7 @@ export const AdminDashboard: React.FC = () => {
 
   const allTabs: { id: AdminTab; label: string; visible: boolean }[] = [
     { id: 'overview', label: t.admin.overview, visible: true },
+    { id: 'analytics', label: t.admin.analytics, visible: isAdminOrSuper },
     { id: 'articles', label: t.admin.articles, visible: isContentManager },
     { id: 'events', label: t.admin.events, visible: isContentManager },
     { id: 'announcements', label: t.admin.announcements, visible: isContentManager },
@@ -451,6 +455,9 @@ export const AdminDashboard: React.FC = () => {
         </div>
       )}
 
+      {/* STATISTICS & ANALYTICS (Admin Only) */}
+      {tab === 'analytics' && isAdminOrSuper && <AnalyticsPanel />}
+
       {/* ARTICLES */}
       {tab === 'articles' && (
         <div className="space-y-4">
@@ -567,6 +574,7 @@ export const AdminDashboard: React.FC = () => {
                 location: { ...EMPTY_LOCALIZED },
                 coverImageUrl: '',
                 capacity: 50,
+                studentsReached: 0,
                 registrationOpen: true,
                 status: 'published',
               });
@@ -597,7 +605,8 @@ export const AdminDashboard: React.FC = () => {
                 </select>
                 <input type="date" value={evtForm.eventDate} onChange={(e) => setEvtForm({ ...evtForm, eventDate: e.target.value })} className={inputCls} />
                 <input placeholder="Time (e.g. 10:00)" value={evtForm.eventTime} onChange={(e) => setEvtForm({ ...evtForm, eventTime: e.target.value })} className={inputCls} />
-                <input type="number" min={0} max={10000} value={evtForm.capacity} onChange={(e) => setEvtForm({ ...evtForm, capacity: Number(e.target.value) })} className={inputCls} />
+                <input type="number" min={0} max={10000} placeholder={t.events.capacity} title={t.events.capacity} value={evtForm.capacity} onChange={(e) => setEvtForm({ ...evtForm, capacity: Number(e.target.value) })} className={inputCls} />
+                <input type="number" min={0} max={50000} placeholder={t.events.studentsReached} title={t.events.studentsReached} value={evtForm.studentsReached} onChange={(e) => setEvtForm({ ...evtForm, studentsReached: Number(e.target.value) })} className={inputCls} />
                 <input placeholder="https:// cover image URL" dir="ltr" value={evtForm.coverImageUrl} onChange={(e) => setEvtForm({ ...evtForm, coverImageUrl: e.target.value })} className={inputCls} />
                 <select value={evtForm.status} onChange={(e) => setEvtForm({ ...evtForm, status: e.target.value as 'draft' | 'published' })} className={inputCls}>
                   <option value="published">{t.status.published}</option>
@@ -641,6 +650,7 @@ export const AdminDashboard: React.FC = () => {
                           location: evt.location,
                           coverImageUrl: evt.coverImageUrl,
                           capacity: evt.capacity,
+                          studentsReached: evt.studentsReached ?? 0,
                           registrationOpen: evt.registrationOpen,
                           status: evt.status,
                         });
@@ -896,7 +906,7 @@ export const AdminDashboard: React.FC = () => {
                 className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl border border-[#F6AA20] text-[#0A264C] dark:text-[#FBCA51] text-xs font-bold cursor-pointer hover:bg-[#F6AA20]/10"
               >
                 {lang === 'ku'
-                  ? 'زێدەکرنا تیمێ فەرمی د داتابەیسی دا (3)'
+                  ? 'زێدەکرنا ئەندامێن سەرکردایەتیا فەرمی د داتابەیسی دا (3)'
                   : lang === 'ar'
                   ? 'حفظ أعضاء القيادة الرسميين في قاعدة البيانات (3)'
                   : 'Save Official Leadership to Database (3)'}

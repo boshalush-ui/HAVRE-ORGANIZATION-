@@ -80,6 +80,7 @@
         "location": { "$ref": "#/entities/LocalizedText" },
         "coverImageUrl": { "type": "string", "maxLength": 500 },
         "capacity": { "type": "number" },
+        "studentsReached": { "type": "number" },
         "registrationOpen": { "type": "boolean" },
         "status": { "type": "string", "enum": ["draft", "published"] },
         "createdBy": { "type": "string", "maxLength": 128 },
@@ -254,6 +255,37 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["actorId", "actorEmail", "actorRole", "action", "entityType", "entityId", "summary", "createdAt"]
+    },
+    "PublicSiteStats": {
+      "title": "PublicSiteStats",
+      "description": "Aggregate non-PII website visit counters displayed in HAVRE in Numbers.",
+      "type": "object",
+      "properties": {
+        "totalVisits": { "type": "number" },
+        "uniqueVisitors": { "type": "number" },
+        "pageViews": { "type": "number" },
+        "dailyDate": { "type": "string", "maxLength": 10 },
+        "dailyVisits": { "type": "number" },
+        "weeklyKey": { "type": "string", "maxLength": 10 },
+        "weeklyVisits": { "type": "number" },
+        "monthlyKey": { "type": "string", "maxLength": 7 },
+        "monthlyVisits": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["totalVisits", "uniqueVisitors", "pageViews", "dailyDate", "dailyVisits", "weeklyKey", "weeklyVisits", "monthlyKey", "monthlyVisits", "updatedAt"]
+    },
+    "DailySiteStat": {
+      "title": "DailySiteStat",
+      "description": "Daily aggregate visitor metrics restricted to administrators for analytics charts.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "maxLength": 10 },
+        "visits": { "type": "number" },
+        "uniqueVisitors": { "type": "number" },
+        "pageViews": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "visits", "uniqueVisitors", "pageViews", "updatedAt"]
     }
   },
   "firestore": {
@@ -304,6 +336,14 @@
     "/activity_logs/{logId}": {
       "schema": { "$ref": "#/entities/ActivityLog" },
       "description": "Immutable admin/editor audit log records."
+    },
+    "/public_stats/{statId}": {
+      "schema": { "$ref": "#/entities/PublicSiteStats" },
+      "description": "Aggregate non-PII public website visit summary document."
+    },
+    "/site_daily_stats/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailySiteStat" },
+      "description": "Daily aggregate visitor metrics readable strictly by administrators."
     }
   }
 }

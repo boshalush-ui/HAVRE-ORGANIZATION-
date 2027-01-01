@@ -76,6 +76,7 @@ export interface HavreEvent {
   location: LocalizedText;
   coverImageUrl: string;
   capacity: number;
+  studentsReached?: number;
   registrationOpen: boolean;
   status: 'draft' | 'published';
   createdBy: string;
@@ -223,6 +224,37 @@ export interface ActivityLog {
   entityId: string;
   summary: string;
   createdAt?: unknown;
+}
+
+export interface PublicSiteStats {
+  totalVisits: number;
+  uniqueVisitors: number;
+  pageViews: number;
+  dailyDate: string;
+  dailyVisits: number;
+  weeklyKey: string;
+  weeklyVisits: number;
+  monthlyKey: string;
+  monthlyVisits: number;
+  updatedAt?: unknown;
+}
+
+export interface DailySiteStat {
+  date: string;
+  visits: number;
+  uniqueVisitors: number;
+  pageViews: number;
+  updatedAt?: unknown;
+}
+
+export interface LiveOrgStats {
+  participatingSchools: number;
+  studentsReached: number;
+  completedSeminars: number;
+  completedWorkshops: number;
+  completedCampaigns: number;
+  publishedResources: number;
+  activeMembers: number;
 }
 
 export function isValidSafeHttpsUrl(url: string): boolean {

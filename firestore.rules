@@ -153,7 +153,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'title', 'description', 'outcomeReport', 'eventType', 'timing',
           'eventDate', 'eventTime', 'location', 'coverImageUrl', 'capacity',
-          'registrationOpen', 'status', 'createdBy', 'createdAt', 'updatedAt'
+          'studentsReached', 'registrationOpen', 'status', 'createdBy', 'createdAt', 'updatedAt'
         ])
         && isLocalizedText(data.title, 220)
         && isLocalizedText(data.description, 4000)
@@ -165,6 +165,7 @@ service cloud.firestore {
         && isLocalizedText(data.location, 220)
         && isSafeUrl(data.coverImageUrl, 500)
         && data.capacity is number && data.capacity >= 0 && data.capacity <= 10000
+        && (!('studentsReached' in data) || (data.studentsReached is number && data.studentsReached >= 0 && data.studentsReached <= 50000))
         && data.registrationOpen is bool
         && data.status in ['draft', 'published']
         && isValidId(data.createdBy)
@@ -467,7 +468,7 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'title', 'description', 'outcomeReport', 'eventType', 'timing',
           'eventDate', 'eventTime', 'location', 'coverImageUrl', 'capacity',
-          'registrationOpen', 'status', 'updatedAt'
+          'studentsReached', 'registrationOpen', 'status', 'updatedAt'
         ]);
 
       allow delete: if isContentManager() && isValidId(eventId);
@@ -709,6 +710,108 @@ service cloud.firestore {
         && incoming().createdAt == request.time;
 
       allow update, delete: if false;
+    }
+
+    // ---------- Analytics Helpers ----------
+    function isValidPublicStats(data) {
+      return data.keys().hasAll([
+          'totalVisits', 'uniqueVisitors', 'pageViews',
+          'dailyDate', 'dailyVisits', 'weeklyKey', 'weeklyVisits',
+          'monthlyKey', 'monthlyVisits', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'totalVisits', 'uniqueVisitors', 'pageViews',
+          'dailyDate', 'dailyVisits', 'weeklyKey', 'weeklyVisits',
+          'monthlyKey', 'monthlyVisits', 'updatedAt'
+        ])
+        && data.totalVisits is number && data.totalVisits >= 0
+        && data.uniqueVisitors is number && data.uniqueVisitors >= 0
+        && data.pageViews is number && data.pageViews >= 0
+        && data.dailyDate is string && data.dailyDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.dailyVisits is number && data.dailyVisits >= 0
+        && data.weeklyKey is string && data.weeklyKey.matches('^\\d{4}-W\\d{2}$')
+        && data.weeklyVisits is number && data.weeklyVisits >= 0
+        && data.monthlyKey is string && data.monthlyKey.matches('^\\d{4}-\\d{2}$')
+        && data.monthlyVisits is number && data.monthlyVisits >= 0
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyStat(data) {
+      return data.keys().hasAll(['date', 'visits', 'uniqueVisitors', 'pageViews', 'updatedAt'])
+        && data.keys().hasOnly(['date', 'visits', 'uniqueVisitors', 'pageViews', 'updatedAt'])
+        && data.date is string && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.visits is number && data.visits >= 0
+        && data.uniqueVisitors is number && data.uniqueVisitors >= 0
+        && data.pageViews is number && data.pageViews >= 0
+        && data.updatedAt is timestamp;
+    }
+
+    // 13. Public Aggregate Website Stats (zero PII, strictly bounded increments)
+    match /public_stats/{statId} {
+      allow get: if statId == 'summary';
+      allow list: if false;
+
+      allow create: if statId == 'summary'
+        && isValidPublicStats(incoming())
+        && incoming().totalVisits in [0, 1]
+        && incoming().uniqueVisitors in [0, 1]
+        && incoming().pageViews in [0, 1]
+        && incoming().dailyVisits in [0, 1]
+        && incoming().weeklyVisits in [0, 1]
+        && incoming().monthlyVisits in [0, 1]
+        && incoming().updatedAt == request.time;
+
+      allow update: if statId == 'summary'
+        && isValidPublicStats(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'totalVisits', 'uniqueVisitors', 'pageViews',
+          'dailyDate', 'dailyVisits', 'weeklyKey', 'weeklyVisits',
+          'monthlyKey', 'monthlyVisits', 'updatedAt'
+        ])
+        && (incoming().totalVisits == existing().totalVisits || incoming().totalVisits == existing().totalVisits + 1)
+        && (incoming().uniqueVisitors == existing().uniqueVisitors || incoming().uniqueVisitors == existing().uniqueVisitors + 1)
+        && (incoming().pageViews == existing().pageViews || incoming().pageViews == existing().pageViews + 1)
+        && (
+          (incoming().dailyDate == existing().dailyDate && (incoming().dailyVisits == existing().dailyVisits || incoming().dailyVisits == existing().dailyVisits + 1))
+          || (incoming().dailyDate != existing().dailyDate && incoming().dailyVisits in [0, 1])
+        )
+        && (
+          (incoming().weeklyKey == existing().weeklyKey && (incoming().weeklyVisits == existing().weeklyVisits || incoming().weeklyVisits == existing().weeklyVisits + 1))
+          || (incoming().weeklyKey != existing().weeklyKey && incoming().weeklyVisits in [0, 1])
+        )
+        && (
+          (incoming().monthlyKey == existing().monthlyKey && (incoming().monthlyVisits == existing().monthlyVisits || incoming().monthlyVisits == existing().monthlyVisits + 1))
+          || (incoming().monthlyKey != existing().monthlyKey && incoming().monthlyVisits in [0, 1])
+        );
+
+      allow delete: if false;
+    }
+
+    // 14. Daily Aggregate Visitor Stats (Admin-only reads, strictly bounded increments)
+    match /site_daily_stats/{dateKey} {
+      allow get, list: if isAdminOrSuper();
+
+      allow create: if dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && isValidDailyStat(incoming())
+        && incoming().date == dateKey
+        && incoming().visits in [0, 1]
+        && incoming().uniqueVisitors in [0, 1]
+        && incoming().pageViews in [0, 1]
+        && incoming().updatedAt == request.time;
+
+      allow update: if dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && isValidDailyStat(incoming())
+        && incoming().date == existing().date
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'visits', 'uniqueVisitors', 'pageViews', 'updatedAt'
+        ])
+        && (incoming().visits == existing().visits || incoming().visits == existing().visits + 1)
+        && (incoming().uniqueVisitors == existing().uniqueVisitors || incoming().uniqueVisitors == existing().uniqueVisitors + 1)
+        && (incoming().pageViews == existing().pageViews || incoming().pageViews == existing().pageViews + 1);
+
+      allow delete: if false;
     }
   }
 }

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AppProvider, useApp } from './contexts/AppContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppShell } from './components/AppShell';
@@ -11,9 +11,15 @@ import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { AdminDashboard } from './pages/AdminDashboard';
+import { trackWebsiteVisit } from './lib/analyticsService';
 
 const RouterView: React.FC = () => {
-  const { route } = useApp();
+  const { route, authReady, isStaff } = useApp();
+
+  useEffect(() => {
+    if (!authReady) return;
+    trackWebsiteVisit({ isStaff, route }).catch(() => {});
+  }, [authReady, isStaff, route]);
 
   switch (route) {
     case 'awareness':

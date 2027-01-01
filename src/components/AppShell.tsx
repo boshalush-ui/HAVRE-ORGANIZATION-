@@ -438,7 +438,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               : 'bg-white dark:bg-[#132B4F] text-[#0A264C] dark:text-white border-slate-200 dark:border-white/15'
           }`}
         >
-          <span className="flex-1">{toast.message}</span>
+          <span dir="auto" className="flex-1">{toast.message}</span>
           <button type="button" onClick={clearToast} aria-label={t.actions.close} className="cursor-pointer opacity-80 hover:opacity-100">
             <X className="w-4 h-4" />
           </button>

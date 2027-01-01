@@ -4,6 +4,7 @@ import { useApp } from '../contexts/AppContext';
 import { OFFICIAL_CATEGORIES } from '../i18n/translations';
 import { fetchPublishedArticles } from '../lib/firestoreService';
 import { SafeImage } from '../components/SafeImage';
+import { PSYCHOLOGICAL_TOPICS, STAGE_LABELS, type SchoolStage } from '../data/orgFramework';
 import { pickLocalized, type Article, type AwarenessCategoryId } from '../types';
 
 export const AwarenessPage: React.FC = () => {
@@ -14,6 +15,7 @@ export const AwarenessPage: React.FC = () => {
     (routeParams.categoryId as AwarenessCategoryId) || 'all'
   );
   const [searchQuery, setSearchQuery] = useState('');
+  const [topicStage, setTopicStage] = useState<SchoolStage | 'all'>('all');
   const [activeArticleId, setActiveArticleId] = useState<string | null>(routeParams.articleId || null);
 
   useEffect(() => {
@@ -258,6 +260,58 @@ export const AwarenessPage: React.FC = () => {
                 {cat.shortDesc[lang]}
               </p>
             </button>
+          ))}
+        </div>
+      </section>
+
+      {/* 15 Psychological Topics by School Stage */}
+      <section className="pt-6 space-y-5 border-t border-slate-200 dark:border-white/10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-xl font-bold text-[#0A264C] dark:text-white">
+              {t.framework.topicsTitle}
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              {t.framework.topicsSubtitle}
+            </p>
+          </div>
+          <div className="inline-flex flex-wrap bg-slate-200/70 dark:bg-white/10 p-1 rounded-xl gap-1">
+            {(['all', 'primary', 'middle', 'secondary'] as const).map((stage) => (
+              <button
+                key={stage}
+                type="button"
+                onClick={() => setTopicStage(stage)}
+                className={`px-3 py-1.5 min-h-[38px] rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  topicStage === stage
+                    ? 'bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C]'
+                    : 'text-slate-700 dark:text-slate-200'
+                }`}
+              >
+                {STAGE_LABELS[stage][lang]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {PSYCHOLOGICAL_TOPICS.filter(
+            (topic) => topicStage === 'all' || topic.stages.includes(topicStage)
+          ).map((topic) => (
+            <div
+              key={topic.id}
+              className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-5 flex items-start gap-3"
+            >
+              <span className="text-xs font-extrabold text-[#F6AA20] tabular-nums shrink-0 mt-0.5">
+                {String(topic.id).padStart(2, '0')}
+              </span>
+              <div className="space-y-1 min-w-0">
+                <h3 className="text-sm font-bold text-[#0A264C] dark:text-white leading-snug">
+                  {topic.title[lang]}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {topic.stages.map((s) => STAGE_LABELS[s][lang]).join(' · ')}
+                </p>
+              </div>
+            </div>
           ))}
         </div>
       </section>
