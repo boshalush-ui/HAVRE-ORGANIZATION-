@@ -3,7 +3,7 @@ import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebas
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import {
   auth,
-  BOOTSTRAPPED_SUPER_ADMIN_EMAIL,
+  BOOTSTRAPPED_SUPER_ADMIN_EMAILS,
   db,
   googleProvider,
   handleFirestoreError,
@@ -139,13 +139,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const snap = await getDoc(ref);
         if (snap.exists()) {
           const data = snap.data() as UserProfile;
-          setProfile(data);
+          const isBootstrapAdmin =
+            Boolean(user.emailVerified) &&
+            Boolean(user.email) &&
+            BOOTSTRAPPED_SUPER_ADMIN_EMAILS.includes(user.email!.toLowerCase());
+          if (isBootstrapAdmin && data.role !== 'super_admin') {
+            setProfile({ ...data, role: 'super_admin' });
+            updateDoc(ref, {
+              role: 'super_admin',
+              isActive: true,
+              updatedAt: serverTimestamp(),
+            }).catch(() => {});
+          } else {
+            setProfile(data);
+          }
           if (data.preferredLanguage === 'ku' || data.preferredLanguage === 'ar' || data.preferredLanguage === 'en') {
             setLang(data.preferredLanguage);
           }
         } else {
           const isBootstrapAdmin =
-            user.emailVerified && user.email?.toLowerCase() === BOOTSTRAPPED_SUPER_ADMIN_EMAIL.toLowerCase();
+            Boolean(user.emailVerified) &&
+            Boolean(user.email) &&
+            BOOTSTRAPPED_SUPER_ADMIN_EMAILS.includes(user.email!.toLowerCase());
           const newProfile: UserProfile = {
             uid: user.uid,
             email: user.email || '',
@@ -260,7 +275,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const role = profile?.role || 'user';
   const isBootstrappedEmail =
     Boolean(firebaseUser?.emailVerified) &&
-    firebaseUser?.email?.toLowerCase() === BOOTSTRAPPED_SUPER_ADMIN_EMAIL.toLowerCase();
+    Boolean(firebaseUser?.email) &&
+    BOOTSTRAPPED_SUPER_ADMIN_EMAILS.includes(firebaseUser!.email!.toLowerCase());
 
   const isSuperAdmin = isBootstrappedEmail || role === 'super_admin';
   const isAdminOrSuper = isSuperAdmin || role === 'admin';

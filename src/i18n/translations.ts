@@ -134,7 +134,7 @@ export const OFFICIAL_CATEGORIES: { id: AwarenessCategoryId; label: LocalizedTex
 ];
 
 export const ROLE_LABELS: Record<UserRole, LocalizedText> = {
-  super_admin: { ku: 'سەرپەرشتیارێ گشتی', ar: 'مشرف عام أعلى', en: 'Super Administrator' },
+  super_admin: { ku: 'خاوەن / سەرپەرشتیارێ گشتی', ar: 'المالك (OWNER) / مشرف عام', en: 'Owner / Super Administrator' },
   admin: { ku: 'ڕێڤەبەر', ar: 'مدير النظام', en: 'Administrator' },
   editor: { ku: 'سەرنڤیسەرێ ناڤەرۆکێ', ar: 'محرر المحتوى', en: 'Content Editor' },
   member: { ku: 'ئەندامێ ڕێکخراوێ', ar: 'عضو المنظمة', en: 'Organization Member' },

@@ -9,7 +9,11 @@ export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-export const BOOTSTRAPPED_SUPER_ADMIN_EMAIL = 'pubgpubggoat@gmail.com';
+export const BOOTSTRAPPED_SUPER_ADMIN_EMAIL = 'bushalush@gmail.com';
+export const BOOTSTRAPPED_SUPER_ADMIN_EMAILS = [
+  'bushalush@gmail.com',
+  'pubgpubggoat@gmail.com',
+];
 export const OFFICIAL_LOGO_URL = '/assets/aistudio/HAVRE-logo-color_9a8cb057.png';
 
 export enum OperationType {
