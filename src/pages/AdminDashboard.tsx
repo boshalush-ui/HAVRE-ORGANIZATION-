@@ -387,7 +387,7 @@ export const AdminDashboard: React.FC = () => {
             {t.admin.title}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            {ROLE_LABELS[profile.role][lang]} · {t.admin.liveCounts}
+            {ROLE_LABELS[isSuperAdmin ? 'super_admin' : profile.role][lang]} · {t.admin.liveCounts}
           </p>
         </div>
         <button

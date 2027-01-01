@@ -21,6 +21,7 @@ export const ProfilePage: React.FC = () => {
     logout,
     updateOwnPreferences,
     isStaff,
+    isSuperAdmin,
     navigate,
     showToast,
   } = useApp();
@@ -136,7 +137,7 @@ export const ProfilePage: React.FC = () => {
                   {firebaseUser.email}
                 </p>
                 <p className="text-xs font-semibold text-[#F6AA20] mt-1">
-                  {t.profile.roleLabel}: {ROLE_LABELS[profile?.role || 'user'][lang]}
+                  {t.profile.roleLabel}: {ROLE_LABELS[isSuperAdmin ? 'super_admin' : (profile?.role || 'user')][lang]}
                 </p>
               </div>
             </div>
