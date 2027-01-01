@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   BookOpen,
   CalendarCheck,
@@ -11,6 +12,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
+import { HAVRE_EASE, StaggerGroup, StaggerItem } from './MotionPrimitives';
 import {
   createEmptyOrgStats,
   createEmptyPublicStats,
@@ -88,16 +90,20 @@ const StatMetric: React.FC<StatMetricProps> = ({
   }
 
   return (
-    <div className="flex flex-col gap-2 p-5 rounded-2xl bg-white/[0.045] border border-white/[0.09] hover:bg-white/[0.07] transition-colors">
+    <motion.div
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.2, ease: HAVRE_EASE }}
+      className="group flex flex-col gap-2 p-5 rounded-2xl bg-white/[0.045] border border-white/[0.09] hover:bg-white/[0.075] hover:border-[#F6AA20]/35 transition-colors h-full"
+    >
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-medium text-slate-200 leading-snug">{label}</span>
-        <Icon className="w-4 h-4 text-[#FBCA51]/90 shrink-0" />
+        <Icon className="w-4 h-4 text-[#FBCA51]/90 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-125 group-hover:-rotate-12" />
       </div>
       <div className="text-2xl sm:text-3xl font-extrabold text-white tabular-nums tracking-tight">
         {loading ? '—' : displayValue.toLocaleString()}
       </div>
       <p className="text-[11px] text-slate-300/75 leading-relaxed">{hint}</p>
-    </div>
+    </motion.div>
   );
 };
 
@@ -248,35 +254,37 @@ export const StatsSection: React.FC = () => {
       </div>
 
       {/* Headline Visitor Reach */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pb-6 border-b border-white/10">
+      <StaggerGroup stagger={0.09} className="grid grid-cols-1 sm:grid-cols-2 gap-8 pb-6 border-b border-white/10">
         {primaryVisitorStats.map((item) => (
-          <StatMetric
-            key={item.key}
-            label={item.label}
-            hint={item.hint}
-            value={item.value}
-            icon={item.icon}
-            visible={visible}
-            loading={loading}
-            featured
-          />
+          <StaggerItem key={item.key}>
+            <StatMetric
+              label={item.label}
+              hint={item.hint}
+              value={item.value}
+              icon={item.icon}
+              visible={visible}
+              loading={loading}
+              featured
+            />
+          </StaggerItem>
         ))}
-      </div>
+      </StaggerGroup>
 
       {/* Organizational Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <StaggerGroup stagger={0.05} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {orgAchievementStats.map((item) => (
-          <StatMetric
-            key={item.key}
-            label={item.label}
-            hint={item.hint}
-            value={item.value}
-            icon={item.icon}
-            visible={visible}
-            loading={loading}
-          />
+          <StaggerItem key={item.key} className="h-full">
+            <StatMetric
+              label={item.label}
+              hint={item.hint}
+              value={item.value}
+              icon={item.icon}
+              visible={visible}
+              loading={loading}
+            />
+          </StaggerItem>
         ))}
-      </div>
+      </StaggerGroup>
     </section>
   );
 };

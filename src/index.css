@@ -73,7 +73,7 @@
   }
 
   .havre-card-interactive {
-    @apply rounded-2xl bg-white dark:bg-[#0C1E38] border border-slate-200/85 dark:border-white/[0.09] shadow-[0_1px_2px_rgba(10,38,76,0.04)] dark:shadow-none transition-all duration-200 hover:border-[#F6AA20]/70 hover:shadow-[0_10px_28px_-12px_rgba(10,38,76,0.14)] dark:hover:border-[#FBCA51]/50 dark:hover:bg-[#102546];
+    @apply rounded-2xl bg-white dark:bg-[#0C1E38] border border-slate-200/85 dark:border-white/[0.09] shadow-[0_1px_2px_rgba(10,38,76,0.04)] dark:shadow-none transition-[transform,border-color,box-shadow,background-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-[#F6AA20]/70 hover:shadow-[0_12px_30px_-14px_rgba(10,38,76,0.16)] dark:hover:border-[#FBCA51]/50 dark:hover:bg-[#102546];
   }
 
   .havre-input {
@@ -85,11 +85,11 @@
   }
 
   .havre-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#061325] text-sm font-bold shadow-[0_2px_8px_rgba(10,38,76,0.18)] dark:shadow-[0_2px_10px_rgba(246,170,32,0.2)] transition-all duration-150 hover:bg-[#123564] dark:hover:bg-[#FBCA51] active:scale-[0.99] disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer;
+    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#061325] text-sm font-bold shadow-[0_2px_8px_rgba(10,38,76,0.18)] dark:shadow-[0_2px_10px_rgba(246,170,32,0.2)] transition-all duration-150 hover:bg-[#123564] dark:hover:bg-[#FBCA51] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] disabled:opacity-55 disabled:cursor-not-allowed disabled:hover:translate-y-0 cursor-pointer;
   }
 
   .havre-btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-white dark:bg-[#0C1E38] text-[#0A264C] dark:text-slate-100 border border-slate-200 dark:border-white/15 text-sm font-semibold transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.06] cursor-pointer;
+    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-white dark:bg-[#0C1E38] text-[#0A264C] dark:text-slate-100 border border-slate-200 dark:border-white/15 text-sm font-semibold transition-all duration-150 hover:bg-slate-50 dark:hover:bg-white/[0.06] hover:-translate-y-0.5 active:translate-y-0 cursor-pointer;
   }
 }
 
@@ -106,6 +106,36 @@
     );
 }
 
+@keyframes havreShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.havre-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(226, 232, 240, 0.55) 25%,
+    rgba(241, 245, 249, 0.9) 50%,
+    rgba(226, 232, 240, 0.55) 75%
+  );
+  background-size: 200% 100%;
+  animation: havreShimmer 1.6s ease-in-out infinite;
+}
+
+.dark .havre-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+}
+
 /* Smooth horizontal scrollbars for filter strips */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -113,4 +143,13 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .havre-shimmer {
+    animation: none;
+  }
 }
