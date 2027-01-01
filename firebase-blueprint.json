@@ -1,0 +1,309 @@
+{
+  "entities": {
+    "LocalizedText": {
+      "title": "LocalizedText",
+      "description": "Multilingual text container for Kurdish Badini (ku), Arabic (ar), and English (en).",
+      "type": "object",
+      "properties": {
+        "ku": { "type": "string", "maxLength": 15000 },
+        "ar": { "type": "string", "maxLength": 15000 },
+        "en": { "type": "string", "maxLength": 15000 }
+      },
+      "required": ["ku", "ar", "en"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile, preferences, and RBAC role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "editor", "member", "user"] },
+        "preferredLanguage": { "type": "string", "enum": ["ku", "ar", "en"] },
+        "emailNotifications": { "type": "boolean" },
+        "eventAlerts": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "preferredLanguage", "emailNotifications", "eventAlerts", "isActive", "createdAt", "updatedAt"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Multilingual mental health awareness article across the 10 official HAVRE categories.",
+      "type": "object",
+      "properties": {
+        "title": { "$ref": "#/entities/LocalizedText" },
+        "summary": { "$ref": "#/entities/LocalizedText" },
+        "content": { "$ref": "#/entities/LocalizedText" },
+        "categoryId": {
+          "type": "string",
+          "enum": [
+            "anxiety_stress",
+            "school_bullying",
+            "psychological_safety",
+            "self_confidence",
+            "emotional_intelligence",
+            "academic_pressure",
+            "social_relationships",
+            "adolescent_psychology",
+            "motivation",
+            "mental_health_awareness"
+          ]
+        },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "coverImageUrl": { "type": "string", "maxLength": 500 },
+        "readingTimeMinutes": { "type": "number" },
+        "publishedDate": { "type": "string", "maxLength": 20 },
+        "featured": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "summary", "content", "categoryId", "authorName", "coverImageUrl", "readingTimeMinutes", "publishedDate", "featured", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "HAVRE seminars, school visits, awareness campaigns, and workshops.",
+      "type": "object",
+      "properties": {
+        "title": { "$ref": "#/entities/LocalizedText" },
+        "description": { "$ref": "#/entities/LocalizedText" },
+        "outcomeReport": { "$ref": "#/entities/LocalizedText" },
+        "eventType": { "type": "string", "enum": ["seminar", "school_visit", "campaign", "workshop"] },
+        "timing": { "type": "string", "enum": ["upcoming", "previous"] },
+        "eventDate": { "type": "string", "maxLength": 20 },
+        "eventTime": { "type": "string", "maxLength": 40 },
+        "location": { "$ref": "#/entities/LocalizedText" },
+        "coverImageUrl": { "type": "string", "maxLength": 500 },
+        "capacity": { "type": "number" },
+        "registrationOpen": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "outcomeReport", "eventType", "timing", "eventDate", "eventTime", "location", "coverImageUrl", "capacity", "registrationOpen", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Official organizational announcements and featured awareness campaigns.",
+      "type": "object",
+      "properties": {
+        "title": { "$ref": "#/entities/LocalizedText" },
+        "body": { "$ref": "#/entities/LocalizedText" },
+        "type": { "type": "string", "enum": ["announcement", "campaign"] },
+        "priority": { "type": "string", "enum": ["normal", "important"] },
+        "linkUrl": { "type": "string", "maxLength": 500 },
+        "publishedDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "type", "priority", "linkUrl", "publishedDate", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Publication": {
+      "title": "Publication",
+      "description": "Psychological library booklet, PDF guide, scientific article, or student resource.",
+      "type": "object",
+      "properties": {
+        "title": { "$ref": "#/entities/LocalizedText" },
+        "description": { "$ref": "#/entities/LocalizedText" },
+        "type": { "type": "string", "enum": ["booklet", "pdf_guide", "scientific_article", "student_resource"] },
+        "categoryId": { "type": "string", "maxLength": 64 },
+        "documentUrl": { "type": "string", "maxLength": 600 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "publishedYear": { "type": "string", "maxLength": 10 },
+        "viewCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "type", "categoryId", "documentUrl", "authorName", "publishedYear", "viewCount", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "School": {
+      "title": "School",
+      "description": "Partner school directory entry and cooperation record.",
+      "type": "object",
+      "properties": {
+        "name": { "$ref": "#/entities/LocalizedText" },
+        "district": { "$ref": "#/entities/LocalizedText" },
+        "educationLevel": { "type": "string", "enum": ["primary", "basic", "preparatory", "vocational", "mixed"] },
+        "description": { "$ref": "#/entities/LocalizedText" },
+        "cooperationHistory": { "$ref": "#/entities/LocalizedText" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "district", "educationLevel", "description", "cooperationHistory", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "SchoolRequest": {
+      "title": "SchoolRequest",
+      "description": "User-submitted request for school cooperation, seminar, visit, or workshop.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "requesterName": { "type": "string", "maxLength": 120 },
+        "requesterEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "requesterPhone": { "type": "string", "maxLength": 40 },
+        "schoolName": { "type": "string", "maxLength": 180 },
+        "district": { "type": "string", "maxLength": 120 },
+        "requestType": { "type": "string", "enum": ["cooperation", "seminar", "school_visit", "workshop"] },
+        "preferredDate": { "type": "string", "maxLength": 20 },
+        "studentCount": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["pending", "reviewing", "approved", "completed", "declined"] },
+        "adminNotes": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "requesterName", "requesterEmail", "requesterPhone", "schoolName", "district", "requestType", "preferredDate", "studentCount", "notes", "status", "adminNotes", "createdAt", "updatedAt"]
+    },
+    "EventRegistration": {
+      "title": "EventRegistration",
+      "description": "Registration request for a published HAVRE event.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "eventId": { "type": "string", "maxLength": 128 },
+        "eventTitleEn": { "type": "string", "maxLength": 200 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "affiliation": { "type": "string", "maxLength": 180 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled", "attended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "eventId", "eventTitleEn", "fullName", "email", "phone", "affiliation", "notes", "status", "createdAt", "updatedAt"]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Verified HAVRE organization team member added by administrators.",
+      "type": "object",
+      "properties": {
+        "name": { "$ref": "#/entities/LocalizedText" },
+        "roleTitle": { "$ref": "#/entities/LocalizedText" },
+        "bio": { "$ref": "#/entities/LocalizedText" },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "order": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "roleTitle", "bio", "photoUrl", "order", "isVisible", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "General inquiry, school collaboration, or suggestion sent by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "senderEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "type": { "type": "string", "enum": ["general_inquiry", "school_collaboration", "suggestion"] },
+        "subject": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["new", "in_progress", "resolved"] },
+        "adminReply": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "senderName", "senderEmail", "type", "subject", "message", "status", "adminReply", "createdAt", "updatedAt"]
+    },
+    "OrgSettings": {
+      "title": "OrgSettings",
+      "description": "Official public HAVRE contact information and verified social media links.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "address": { "$ref": "#/entities/LocalizedText" },
+        "workingHours": { "$ref": "#/entities/LocalizedText" },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "youtubeUrl": { "type": "string", "maxLength": 300 },
+        "telegramUrl": { "type": "string", "maxLength": 300 },
+        "linkedinUrl": { "type": "string", "maxLength": 300 },
+        "websiteUrl": { "type": "string", "maxLength": 300 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "phone", "address", "workingHours", "facebookUrl", "instagramUrl", "youtubeUrl", "telegramUrl", "linkedinUrl", "websiteUrl", "updatedBy", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable staff audit log entry.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "actorRole": { "type": "string", "enum": ["super_admin", "admin", "editor", "member", "user"] },
+        "action": { "type": "string", "maxLength": 80 },
+        "entityType": { "type": "string", "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorEmail", "actorRole", "action", "entityType", "entityId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles and RBAC role records."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Multilingual mental health awareness articles."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/Event" },
+      "description": "Seminars, school visits, campaigns, and workshops."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Announcements and featured awareness campaigns."
+    },
+    "/publications/{publicationId}": {
+      "schema": { "$ref": "#/entities/Publication" },
+      "description": "Psychological library resources and PDF guides."
+    },
+    "/schools/{schoolId}": {
+      "schema": { "$ref": "#/entities/School" },
+      "description": "School directory and cooperation history."
+    },
+    "/school_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/SchoolRequest" },
+      "description": "User-submitted school cooperation, seminar, and visit requests."
+    },
+    "/event_registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/EventRegistration" },
+      "description": "User event registrations."
+    },
+    "/team_members/{memberId}": {
+      "schema": { "$ref": "#/entities/TeamMember" },
+      "description": "Verified organization team members."
+    },
+    "/contact_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "User contact inquiries, collaborations, and suggestions."
+    },
+    "/org_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/OrgSettings" },
+      "description": "Public organizational contact info and configured social links."
+    },
+    "/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Immutable admin/editor audit log records."
+    }
+  }
+}

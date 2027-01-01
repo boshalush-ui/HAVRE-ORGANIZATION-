@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline · HAVRE – هەڤرێ</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0A264C;
+        color: #ffffff;
+        font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+        padding: 24px;
+        text-align: center;
+      }
+      .card {
+        max-width: 420px;
+        background: #132B4F;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 20px;
+        padding: 36px 28px;
+      }
+      img {
+        width: 112px;
+        height: 112px;
+        object-fit: contain;
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 10px;
+        margin-bottom: 20px;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 8px;
+        color: #FBCA51;
+      }
+      p {
+        font-size: 14px;
+        line-height: 1.7;
+        color: #E2E8F0;
+        margin: 0 0 20px;
+      }
+      button {
+        background: #F6AA20;
+        color: #0A264C;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 24px;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img src="/assets/aistudio/HAVRE-logo-color_9a8cb057.png" alt="HAVRE – هەڤرێ Official Logo" />
+      <h1>HAVRE – هەڤرێ</h1>
+      <p>
+        You are currently offline. Please check your internet connection and retry.<br />
+        <span dir="rtl">تو نوکە بێی ئینتەرنێتی. هیڤیە پەیوەندیا خۆ ب ئینتەرنێتێ ڤە بپشکنە.</span><br />
+        <span dir="rtl">أنت غير متصل بالإنترنت حالياً. يرجى التحقق من الاتصال والمحاولة مجدداً.</span>
+      </p>
+      <button onclick="window.location.reload()">Retry · دوبارە</button>
+    </main>
+  </body>
+</html>

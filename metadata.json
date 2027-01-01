@@ -1,0 +1,6 @@
+{
+  "name": "HAVRE – هەڤرێ",
+  "description": "School mental health awareness organization based in Duhok, Kurdistan Region, Iraq. Multilingual educational portal and PWA in Kurdish Badini, Arabic, and English.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
