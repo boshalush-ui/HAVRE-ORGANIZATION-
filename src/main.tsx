@@ -1,3 +1,11 @@
+import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
+import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+import '@fontsource/ibm-plex-sans-arabic/arabic-700.css';
+import '@fontsource/ibm-plex-sans-arabic/latin-400.css';
+import '@fontsource/ibm-plex-sans-arabic/latin-500.css';
+import '@fontsource/ibm-plex-sans-arabic/latin-600.css';
+import '@fontsource/ibm-plex-sans-arabic/latin-700.css';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App.tsx';
@@ -23,7 +31,7 @@ function renderBootFallback(): void {
 
   const wrap = document.createElement('div');
   wrap.style.cssText =
-    'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#F5F7FA;font-family:system-ui,sans-serif;text-align:center;color:#0A264C;';
+    "min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#F5F7FA;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;text-align:center;color:#0A264C;";
 
   const card = document.createElement('div');
   card.style.cssText =
