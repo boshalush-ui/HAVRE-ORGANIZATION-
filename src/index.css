@@ -1,7 +1,25 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@font-face {
+  font-family: 'PARWARDA 2026';
+  src: url('/fonts/PARWARDA-2026-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PARWARDA 2026';
+  src: url('/fonts/PARWARDA-2026-Bold.ttf') format('truetype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
+  --font-sans: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  --font-display: 'PARWARDA 2026', 'Vazirmatn', system-ui, -apple-system, sans-serif;
   --color-havre-navy: #0A264C;
   --color-havre-navy-deep: #061325;
   --color-havre-navy-soft: #102B52;
@@ -18,23 +36,29 @@
 
 @layer base {
   html {
-    font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
-    font-synthesis-weight: none;
+    font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
   }
 
-  html[dir="rtl"],
-  html[dir="rtl"] h1,
-  html[dir="rtl"] h2,
-  html[dir="rtl"] h3,
-  html[dir="rtl"] h4 {
-    font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  body,
+  button,
+  input,
+  select,
+  textarea {
+    font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-parwarda {
+    font-family: 'PARWARDA 2026', 'Vazirmatn', system-ui, -apple-system, sans-serif;
   }
 
   body {
-    font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
     background-color: #F5F7FA;
     color: #0A264C;
   }

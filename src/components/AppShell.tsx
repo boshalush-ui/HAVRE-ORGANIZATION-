@@ -132,7 +132,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             >
               <HavreLogo size="sm" className="border border-slate-200/80 dark:border-white/10" />
             </motion.span>
-            <span className="font-extrabold text-sm sm:text-base lg:text-lg tracking-tight text-[#0A264C] dark:text-white whitespace-nowrap">
+            <span className="font-parwarda font-extrabold text-sm sm:text-base lg:text-lg tracking-tight text-[#0A264C] dark:text-white whitespace-nowrap">
               {lang === 'ku'
                 ? 'رێکخراوا هــەڤــرێ'
                 : lang === 'ar'
@@ -411,7 +411,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <div className="md:col-span-5 flex items-start gap-4">
             <HavreLogo size="md" />
             <div className="space-y-2">
-              <p className="font-extrabold text-white text-base">{t.brandName}</p>
+              <p className="font-parwarda font-extrabold text-white text-base">{t.brandName}</p>
               <p className="text-xs font-medium text-[#FBCA51]">{t.locationTag}</p>
               <p className="text-xs text-slate-300/90 max-w-md leading-relaxed pt-1">
                 {t.home.safetyNoticeBody}
@@ -596,7 +596,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <div className="flex items-center gap-3">
                 <HavreLogo size="sm" />
                 <div>
-                  <p className="font-bold text-sm text-[#0A264C] dark:text-white">{t.brandName}</p>
+                  <p className="font-parwarda font-bold text-sm text-[#0A264C] dark:text-white">{t.brandName}</p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">{t.locationTag}</p>
                 </div>
               </div>
