@@ -97,7 +97,17 @@ export const ProfilePage: React.FC = () => {
     if (!firebaseUser || claiming || !claimCode.trim()) return;
     setClaiming(true);
     try {
-      await claimOwnerWithOneTimeCode(firebaseUser.uid, claimCode);
+      await claimOwnerWithOneTimeCode(
+        {
+          uid: firebaseUser.uid,
+          email: firebaseUser.email || '',
+          emailVerified: firebaseUser.emailVerified,
+          displayName: profile?.displayName || firebaseUser.displayName || '',
+          photoURL: profile?.photoURL || firebaseUser.photoURL || '',
+          preferredLanguage: lang,
+        },
+        claimCode
+      );
       setClaimCode('');
       await refreshProfile();
       showToast(
@@ -108,15 +118,46 @@ export const ProfilePage: React.FC = () => {
           : 'Owner role activated! This one-time code is now permanently locked.',
         'success'
       );
-    } catch {
-      showToast(
-        lang === 'ar'
-          ? 'الكود غير صحيح أو سبق استخدامه.'
-          : lang === 'ku'
-          ? 'کۆد نە دروستە یان پێشتر هاتیە بکارئینان.'
-          : 'Invalid code or this one-time code has already been used.',
-        'error'
-      );
+    } catch (err) {
+      const code = err instanceof Error ? err.message : '';
+      if (code === 'EMAIL_NOT_VERIFIED') {
+        showToast(
+          lang === 'ar'
+            ? 'البريد الإلكتروني لهذا الحساب غير موثّق لدى Google.'
+            : lang === 'ku'
+            ? 'ئیمێلێ ئەڤێ هەژمارێ نە پشتڕاستکرییە.'
+            : 'This account email is not verified.',
+          'error'
+        );
+      } else if (code === 'BAD_FORMAT') {
+        showToast(
+          lang === 'ar'
+            ? 'صيغة الكود غير مكتملة. تأكد من نسخ الكود بالكامل (مثال: HVR-XXXX-XXXX-XXXX-XXXX).'
+            : lang === 'ku'
+            ? 'شێوێ کۆدی نە تمامە. ژ کۆپیکرنا تمام یا کۆدی پشتڕاست بە.'
+            : 'Incomplete code format. Make sure you copied the entire code.',
+          'error'
+        );
+      } else if (code.includes('unavailable') || code.includes('network')) {
+        showToast(
+          lang === 'ar'
+            ? 'تعذّر الاتصال بقاعدة البيانات. تحقق من الإنترنت وأعد المحاولة.'
+            : lang === 'ku'
+            ? 'گرێدان ل گەل داتابەیسێ نەچێبوو. ئینتەرنێتا خۆ بپشکنە.'
+            : 'Could not reach the database. Check your connection and try again.',
+          'error'
+        );
+      } else {
+        const tag = code.startsWith('CLAIM_FAILED:') ? ` (${code.replace('CLAIM_FAILED:', '')})` : '';
+        showToast(
+          lang === 'ar'
+            ? `الكود غير صحيح أو سبق استخدامه أو تم رفضه من الخادم.${tag}`
+            : lang === 'ku'
+            ? `کۆد نە دروستە یان پێشتر هاتیە بکارئینان یان هاتیە ڕەتکرن.${tag}`
+            : `Invalid code, already used, or rejected by server.${tag}`,
+          'error'
+        );
+      }
     } finally {
       setClaiming(false);
     }

@@ -386,6 +386,23 @@ service cloud.firestore {
 
     // ---------- Collection Rules ----------
 
+    function isValidOwnerClaimCode(code) {
+      return code is string
+        && code.size() >= 10
+        && code.size() <= 64
+        && hashing.sha256(code).toHexString().lower()
+           == 'cb1f1fbacb049deef635befec16f92646a5dfab8fc038e3c5080f03626e20ecb';
+    }
+
+    function isAtomicOwnerClaim() {
+      return !exists(/databases/$(database)/documents/owner_claims/bootstrap_v1)
+        && existsAfter(/databases/$(database)/documents/owner_claims/bootstrap_v1)
+        && getAfter(/databases/$(database)/documents/owner_claims/bootstrap_v1).data.claimedBy == request.auth.uid
+        && isValidOwnerClaimCode(
+          getAfter(/databases/$(database)/documents/owner_claims/bootstrap_v1).data.claimCode
+        );
+    }
+
     // 1. Users (PII + RBAC source of truth)
     match /users/{userId} {
       allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdminOrSuper());
@@ -403,13 +420,14 @@ service cloud.firestore {
         && (
           incoming().role == 'user'
           || (isBootstrappedSuperAdmin() && incoming().role == 'super_admin')
+          || (incoming().role == 'super_admin' && isAtomicOwnerClaim())
         );
 
       allow update: if isVerifiedUser()
         && isValidId(userId)
-        && incoming().uid == existing().uid
-        && incoming().email == existing().email
-        && incoming().createdAt == existing().createdAt
+        && (!('uid' in existing()) || incoming().uid == existing().uid)
+        && (!('email' in existing()) || incoming().email == existing().email)
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
         && incoming().updatedAt == request.time
         && (
           (
@@ -435,13 +453,7 @@ service cloud.firestore {
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'role', 'isActive', 'updatedAt'
             ])
-            && !exists(/databases/$(database)/documents/owner_claims/bootstrap_v1)
-            && existsAfter(/databases/$(database)/documents/owner_claims/bootstrap_v1)
-            && getAfter(/databases/$(database)/documents/owner_claims/bootstrap_v1).data.claimedBy == request.auth.uid
-            && hashing.sha256(
-              getAfter(/databases/$(database)/documents/owner_claims/bootstrap_v1).data.claimCode.toUtf8()
-            ).toHexString().lower()
-               == 'cb1f1fbacb049deef635befec16f92646a5dfab8fc038e3c5080f03626e20ecb'
+            && isAtomicOwnerClaim()
           )
         );
 
@@ -851,11 +863,7 @@ service cloud.firestore {
         && incoming().keys().hasAll(['claimedBy', 'claimCode', 'claimedAt'])
         && incoming().keys().hasOnly(['claimedBy', 'claimCode', 'claimedAt'])
         && incoming().claimedBy == request.auth.uid
-        && incoming().claimCode is string
-        && incoming().claimCode.size() >= 10
-        && incoming().claimCode.size() <= 64
-        && hashing.sha256(incoming().claimCode.toUtf8()).toHexString().lower()
-           == 'cb1f1fbacb049deef635befec16f92646a5dfab8fc038e3c5080f03626e20ecb'
+        && isValidOwnerClaimCode(incoming().claimCode)
         && incoming().claimedAt == request.time
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'super_admin';
     }

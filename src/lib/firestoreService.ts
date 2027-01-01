@@ -749,26 +749,83 @@ export async function fetchActivityLogs(maxItems = 80): Promise<ActivityLog[]> {
   }
 }
 
-export async function claimOwnerWithOneTimeCode(uid: string, rawCode: string): Promise<void> {
-  const normalized = rawCode.trim().toUpperCase();
-  if (normalized.length < 10 || normalized.length > 64) {
-    throw new Error('INVALID_CODE');
+export function normalizeClaimCode(raw: string): string {
+  const ascii = raw
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/[^A-Za-z0-9-]/g, '')
+    .toUpperCase();
+  const compact = ascii.replace(/-/g, '');
+  if (/^HVR[0-9A-F]{16}$/.test(compact)) {
+    return `${compact.slice(0, 3)}-${compact.slice(3, 7)}-${compact.slice(7, 11)}-${compact.slice(11, 15)}-${compact.slice(15, 19)}`;
   }
+  return ascii;
+}
+
+export interface OwnerClaimUserMeta {
+  uid: string;
+  email: string;
+  emailVerified: boolean;
+  displayName: string;
+  photoURL: string;
+  preferredLanguage: 'ku' | 'ar' | 'en';
+}
+
+export async function claimOwnerWithOneTimeCode(
+  userMeta: OwnerClaimUserMeta,
+  rawCode: string
+): Promise<void> {
+  if (!userMeta.emailVerified) {
+    throw new Error('EMAIL_NOT_VERIFIED');
+  }
+  const normalized = normalizeClaimCode(rawCode);
+  if (!/^HVR-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/.test(normalized)) {
+    throw new Error('BAD_FORMAT');
+  }
+
+  const userRef = doc(db, 'users', userMeta.uid);
+  let userDocExists = true;
+  try {
+    const snap = await getDoc(userRef);
+    userDocExists = snap.exists();
+  } catch (err) {
+    console.error('Owner claim pre-check failed:', err);
+  }
+
   const batch = writeBatch(db);
   batch.set(doc(db, 'owner_claims', 'bootstrap_v1'), {
-    claimedBy: uid,
+    claimedBy: userMeta.uid,
     claimCode: normalized,
     claimedAt: serverTimestamp(),
   });
-  batch.update(doc(db, 'users', uid), {
-    role: 'super_admin',
-    isActive: true,
-    updatedAt: serverTimestamp(),
-  });
+
+  if (userDocExists) {
+    batch.update(userRef, {
+      role: 'super_admin',
+      isActive: true,
+      updatedAt: serverTimestamp(),
+    });
+  } else {
+    batch.set(userRef, {
+      uid: userMeta.uid,
+      email: userMeta.email,
+      displayName: (userMeta.displayName || userMeta.email.split('@')[0] || 'Owner').slice(0, 120),
+      photoURL: sanitizeHttpsUrl(userMeta.photoURL || '').slice(0, 500),
+      role: 'super_admin',
+      preferredLanguage: userMeta.preferredLanguage,
+      emailNotifications: true,
+      eventAlerts: true,
+      isActive: true,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+
   try {
     await batch.commit();
   } catch (err) {
-    console.error('Owner claim failed:', err);
-    throw new Error('CLAIM_REJECTED');
+    const code = (err as { code?: string })?.code || 'unknown';
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('Owner claim failed:', { code, message });
+    throw new Error(`CLAIM_FAILED:${code}`);
   }
 }
