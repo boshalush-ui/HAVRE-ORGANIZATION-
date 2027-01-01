@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Plus, ShieldAlert, Trash2, Edit3, RefreshCw } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { OFFICIAL_CATEGORIES, ROLE_LABELS } from '../i18n/translations';
+import { OFFICIAL_LEADERSHIP_TEAM } from '../data/officialTeam';
 import { LocalizedFieldInputs } from '../components/admin/LocalizedFieldInputs';
 import {
   deleteEntity,
@@ -853,18 +854,55 @@ export const AdminDashboard: React.FC = () => {
       {/* TEAM MEMBERS */}
       {tab === 'team' && isAdminOrSuper && (
         <div className="space-y-4">
-          <button
-            type="button"
-            onClick={() => {
-              setEditingId(null);
-              setTmForm({ name: { ...EMPTY_LOCALIZED }, roleTitle: { ...EMPTY_LOCALIZED }, bio: { ...EMPTY_LOCALIZED }, photoUrl: '', order: 0, isVisible: true });
-              setShowForm(!showForm);
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C] text-xs font-bold cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            {t.actions.create}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setEditingId(null);
+                setTmForm({ name: { ...EMPTY_LOCALIZED }, roleTitle: { ...EMPTY_LOCALIZED }, bio: { ...EMPTY_LOCALIZED }, photoUrl: '', order: 0, isVisible: true });
+                setShowForm(!showForm);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl bg-[#0A264C] text-white dark:bg-[#F6AA20] dark:text-[#0A264C] text-xs font-bold cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              {t.actions.create}
+            </button>
+
+            {team.length === 0 && (
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    for (const member of OFFICIAL_LEADERSHIP_TEAM) {
+                      await saveTeamMember(
+                        profile,
+                        {
+                          name: member.name,
+                          roleTitle: member.roleTitle,
+                          bio: member.bio,
+                          photoUrl: member.photoUrl,
+                          order: member.order,
+                          isVisible: member.isVisible,
+                        },
+                        member.id
+                      );
+                    }
+                    showToast(t.actions.save, 'success');
+                    await loadTab('team');
+                  } catch (err) {
+                    showToast(err instanceof Error ? err.message : 'Save failed', 'error');
+                  }
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl border border-[#F6AA20] text-[#0A264C] dark:text-[#FBCA51] text-xs font-bold cursor-pointer hover:bg-[#F6AA20]/10"
+              >
+                {lang === 'ku'
+                  ? 'زێدەکرنا تیمێ فەرمی د داتابەیسی دا (3)'
+                  : lang === 'ar'
+                  ? 'حفظ أعضاء القيادة الرسميين في قاعدة البيانات (3)'
+                  : 'Save Official Leadership to Database (3)'}
+              </button>
+            )}
+          </div>
 
           {showForm && (
             <form onSubmit={handleSaveTeam} className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-5 space-y-4">

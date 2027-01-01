@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Clock, Mail, MapPin, Phone, Users } from 'lucide-react';
+import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { HavreLogo } from '../components/HavreLogo';
 import { fetchOrgSettings, fetchVisibleTeamMembers } from '../lib/firestoreService';
+import { OFFICIAL_LEADERSHIP_TEAM } from '../data/officialTeam';
 import { isValidSafeHttpsUrl, pickLocalized, type OrgSettings, type TeamMember } from '../types';
 
 export const AboutPage: React.FC = () => {
@@ -117,14 +118,9 @@ export const AboutPage: React.FC = () => {
         </h2>
         {loading ? (
           <div className="h-32 rounded-2xl bg-slate-200/60 dark:bg-white/5 animate-pulse" />
-        ) : team.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-[#0D203B] border border-dashed border-slate-300 dark:border-white/15 p-10 text-center space-y-2">
-            <Users className="w-8 h-8 mx-auto text-slate-400" />
-            <p className="text-sm text-slate-600 dark:text-slate-300">{t.about.teamEmpty}</p>
-          </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {team.map((member) => (
+            {(team.length > 0 ? team : OFFICIAL_LEADERSHIP_TEAM).map((member) => (
               <article
                 key={member.id}
                 className="rounded-2xl bg-white dark:bg-[#0D203B] border border-slate-200 dark:border-white/10 p-5 flex items-start gap-4"
@@ -142,7 +138,7 @@ export const AboutPage: React.FC = () => {
                   </div>
                 )}
                 <div className="min-w-0">
-                  <h3 className="text-base font-bold text-[#0A264C] dark:text-white">
+                  <h3 className="text-base font-bold text-[#0A264C] dark:text-white" dir="ltr">
                     {pickLocalized(member.name, lang)}
                   </h3>
                   <p className="text-xs font-semibold text-[#F6AA20]">
